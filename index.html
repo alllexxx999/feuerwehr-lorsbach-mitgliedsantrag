@@ -870,6 +870,10 @@
             <input type="text" id="ort" name="ort" autocomplete="address-level2" required maxlength="60" />
             <span class="error-msg">Bitte geben Sie Ihren Wohnort an.</span>
           </div>
+          <div class="field">
+            <label for="telefon">Telefon <span style="font-weight:normal;color:var(--fw-grey-600);font-size:.85em;">(optional)</span></label>
+            <input type="tel" id="telefon" name="telefon" autocomplete="tel" maxlength="30" placeholder="z. B. 06192 123456" />
+          </div>
         </div>
       </div>
       <div class="card-footer">
@@ -1028,34 +1032,51 @@
     <!-- ===================== STEP 5 ===================== -->
     <section class="step" data-step="5">
       <div class="card-header">
-        <h2>5. Zusammenfassung & Antrag drucken</h2>
-        <p>Bitte überprüfen Sie Ihre Angaben. Im nächsten Schritt erzeugen wir ein vorausgefülltes PDF zum Ausdrucken und Unterschreiben.</p>
+        <h2 id="step5Heading">5. Zusammenfassung &amp; Antrag einreichen</h2>
+        <p id="step5Desc">Bitte überprüfen Sie Ihre Angaben vor dem Absenden.</p>
       </div>
       <div class="card-body">
         <dl class="summary-grid" id="summary"></dl>
 
-        <div class="legal-box">
-          <strong>Rechtshinweis:</strong> Für die rechtsverbindliche Mitgliedschaft und das SEPA-Lastschriftmandat ist Ihre eigenhändige Unterschrift erforderlich. Drucken Sie das PDF aus, unterschreiben Sie es und senden Sie es per Post oder eingescannt per E-Mail an den Verein zurück.
+        <!-- GitHub-Modus: Rechtshinweis + E-Mail-Vorab-Option -->
+        <div id="githubExtras">
+          <div class="legal-box">
+            <strong>Rechtshinweis:</strong> Für die rechtsverbindliche Mitgliedschaft und das SEPA-Lastschriftmandat ist Ihre eigenhändige Unterschrift erforderlich. Drucken Sie das PDF aus, unterschreiben Sie es und senden Sie es per Post oder eingescannt per E-Mail an den Verein zurück.
+          </div>
+
+          <label class="check email-check" for="optEmail">
+            <input type="checkbox" id="optEmail" name="optEmail" />
+            <span>
+              <span class="email-check-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                Zusätzlich: Vorstand per E-Mail vorab benachrichtigen
+              </span>
+              <span class="email-check-desc">
+                Nach der PDF-Erstellung öffnet sich Ihr E-Mail-Programm mit einem vorbereiteten Text an <strong>verein@feuerwehr-lorsbach.de</strong>. So weiß der Vorstand, dass Ihr Antrag in Kürze per Post eintrifft. Ihre <strong>IBAN wird aus Sicherheitsgründen nicht</strong> in der E-Mail übertragen.
+              </span>
+            </span>
+          </label>
         </div>
 
-        <label class="check email-check" for="optEmail">
-          <input type="checkbox" id="optEmail" name="optEmail" />
-          <span>
-            <span class="email-check-title">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-              Zusätzlich: Vorstand per E-Mail vorab benachrichtigen
-            </span>
-            <span class="email-check-desc">
-              Nach der PDF-Erstellung öffnet sich Ihr E-Mail-Programm mit einem vorbereiteten Text an <strong>verein@feuerwehr-lorsbach.de</strong>. So weiß der Vorstand, dass Ihr Antrag in Kürze per Post eintrifft. Ihre <strong>IBAN wird aus Sicherheitsgründen nicht</strong> in der E-Mail übertragen.
-            </span>
-          </span>
-        </label>
+        <!-- Server-Modus: Datenschutz-Hinweis -->
+        <div id="serverExtras" style="display:none">
+          <div class="legal-box">
+            <strong>Elektronische Einreichung:</strong> Ihr Antrag wird digital an den Vorstand der Freiwilligen Feuerwehr Lorsbach e.V. übermittelt. Sie erhalten eine Bestätigungs-E-Mail. Die Zustimmung zum SEPA-Lastschriftmandat erfolgt durch Ihre elektronische Unterschrift im vorherigen Schritt.
+          </div>
+          <div id="serverError" style="display:none; color:#c0392b; background:#fdecea; border:1px solid #f5c6cb; border-radius:6px; padding:12px; margin-top:12px;"></div>
+        </div>
       </div>
       <div class="card-footer">
         <button type="button" class="btn btn-secondary" data-action="prev">← Zurück</button>
+        <!-- GitHub-Modus: PDF-Button -->
         <button type="button" id="generatePdfBtn" class="btn btn-success">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 8V3.5L18.5 9H13z"/></svg>
           Antrag als PDF erstellen
+        </button>
+        <!-- Server-Modus: Einreich-Button -->
+        <button type="button" id="submitServerBtn" class="btn btn-success" style="display:none">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          Antrag jetzt einreichen
         </button>
       </div>
     </section>
@@ -1117,12 +1138,22 @@
           </details>
         </div>
 
-        <div class="next-steps">
+        <!-- GitHub-Modus: Nächste Schritte -->
+        <div class="next-steps" id="githubNextSteps">
           <h3>So geht es weiter:</h3>
           <ol>
             <li><strong>PDF ausdrucken</strong> – das Dokument enthält bereits alle Ihre Angaben.</li>
             <li><strong>Antrag und SEPA-Mandat unterschreiben</strong> – beide Unterschriftenfelder.</li>
             <li><strong>Zurücksenden</strong> – per Post oder eingescannt per E-Mail an den Verein.</li>
+          </ol>
+        </div>
+        <!-- Server-Modus: Nächste Schritte -->
+        <div class="next-steps" id="serverNextSteps" style="display:none">
+          <h3>So geht es weiter:</h3>
+          <ol>
+            <li><strong>Bestätigungs-E-Mail</strong> – Sie erhalten eine Kopie an Ihre E-Mail-Adresse.</li>
+            <li><strong>Vorstand prüft Ihren Antrag</strong> – Sie werden nach der Beschlussfassung benachrichtigt.</li>
+            <li><strong>Willkommen!</strong> – Nach Aufnahme erhalten Sie Ihre Mitgliedsnummer.</li>
           </ol>
         </div>
 
@@ -1156,10 +1187,37 @@
 (function () {
   'use strict';
 
+  // ============================================================
+  // DEPLOYMENT-KONFIGURATION
+  // 'github' = GitHub Pages (PDF + mailto, keine Server-Abhängigkeit)
+  // 'server' = Feuerwehr-Server (PHP-Backend, digitaler Versand)
+  // ============================================================
+  const DEPLOY_TARGET  = 'github';
+  const PHP_ENDPOINT   = 'send-mail.php';
+  // ============================================================
+
   // ---------- STATE ----------
   let currentStep = 1;
   const totalSteps = 5;
   const form = document.getElementById('antragForm');
+
+  // ---------- DEPLOY-MODUS INITIALISIEREN ----------
+  (function initDeployMode() {
+    if (DEPLOY_TARGET === 'server') {
+      // Step 5: Server-UI einblenden, GitHub-UI ausblenden
+      document.getElementById('step5Heading').textContent = '5. Zusammenfassung & Antrag einreichen';
+      document.getElementById('step5Desc').textContent    = 'Bitte überprüfen Sie Ihre Angaben. Mit einem Klick wird Ihr Antrag digital an den Vorstand übermittelt.';
+      document.getElementById('githubExtras').style.display  = 'none';
+      document.getElementById('serverExtras').style.display  = '';
+      document.getElementById('generatePdfBtn').style.display = 'none';
+      document.getElementById('submitServerBtn').style.display = '';
+      // Success-Seite
+      document.getElementById('githubNextSteps').style.display = 'none';
+      document.getElementById('serverNextSteps').style.display = '';
+      const emailPanel = document.getElementById('emailPanel');
+      if (emailPanel) emailPanel.style.display = 'none';
+    }
+  })();
 
   // ---------- BRIEFKOPF-BILDER PRELOAD (für PDF) ----------
   // Links: Feuerwehr-Helm + Äxte. Rechts: Wappen Hofheim (S/W, aus DOCX-Briefkopf).
@@ -1613,7 +1671,8 @@
       ort: document.getElementById('ort').value.trim(),
       beitrag: parseFloat(document.getElementById('beitrag').value),
       kontoinhaber: document.getElementById('kontoinhaber').value.trim(),
-      iban: document.getElementById('iban').value.trim().toUpperCase()
+      iban: document.getElementById('iban').value.trim().toUpperCase(),
+      telefon: document.getElementById('telefon').value.trim()
     };
   }
 
@@ -1625,6 +1684,7 @@
       ['Geburtsdatum', formatDateDe(d.geburtsdatum)],
       ['Anschrift', `${d.strasse}, ${d.plz} ${d.ort}`],
       ['E-Mail', d.email || '— (nicht angegeben)'],
+      ...(d.telefon ? [['Telefon', d.telefon]] : []),
       ['Jährlicher Beitrag', `${d.beitrag.toFixed(2).replace('.', ',')} €`],
       ['Kontoinhaber', d.kontoinhaber],
       ['IBAN', d.iban]
@@ -1723,7 +1783,7 @@
     const tableRows = [
       [['Vorname und Name', `${d.vorname} ${d.nachname}`], ['Straße und Hausnummer', d.strasse]],
       [['Geburtsdatum', formatDateDe(d.geburtsdatum)], ['Postleitzahl und Ort', `${d.plz} ${d.ort}`]],
-      [['E-Mail-Adresse (optional)', d.email || '']]
+      [['E-Mail-Adresse (optional)', d.email || ''], ['Telefon (optional)', d.telefon || '']]
     ];
     const colW = contentW / 2;
     const rowH = 12;
@@ -1973,6 +2033,80 @@
       await briefkopfPromise;
       generatePdf();
     } catch (e) { console.error(e); }
+  });
+
+  // ---------- SERVER-MODUS: ANTRAG EINREICHEN ----------
+  document.getElementById('submitServerBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('submitServerBtn');
+    const errEl = document.getElementById('serverError');
+
+    // Alle Schritte validieren
+    let allOk = true;
+    let failStep = 1;
+    for (let s = 1; s <= 4; s++) {
+      if (!originalValidateStep(s)) { allOk = false; failStep = s; break; }
+    }
+    if (!allOk) {
+      showStep(failStep);
+      return;
+    }
+
+    const d = gatherData();
+    const mandatRef = (() => {
+      const now = new Date();
+      const y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, '0'), day = String(now.getDate()).padStart(2, '0');
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `FF-LB-${y}${m}${day}-${rand}`;
+    })();
+    const datumHeute = new Date().toLocaleDateString('de-DE');
+    const bic = document.getElementById('bic') ? document.getElementById('bic').value.trim() : '';
+
+    const payload = {
+      vorname: d.vorname, nachname: d.nachname,
+      geburtsdatum: d.geburtsdatum,
+      email: d.email, telefon: d.telefon || '',
+      strasse: d.strasse, plz: d.plz, ort: d.ort,
+      beitrag: d.beitrag.toFixed(2),
+      kontoinhaber: d.kontoinhaber,
+      iban: d.iban, bic,
+      mandatRef, datumHeute
+    };
+
+    const originalLabel = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span>Antrag wird übermittelt …</span>';
+    if (errEl) errEl.style.display = 'none';
+
+    const timeout = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Zeitüberschreitung')), 15000)
+    );
+
+    try {
+      const response = await Promise.race([
+        fetch(PHP_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }),
+        timeout
+      ]);
+      const result = await response.json();
+      if (!response.ok || result.error) throw new Error(result.error || 'Serverfehler');
+
+      const successLead = document.getElementById('successLead');
+      if (successLead) {
+        successLead.textContent = `Ihr Antrag wurde erfolgreich an verein@feuerwehr-lorsbach.de übermittelt. Sie erhalten in Kürze eine Bestätigungs-E-Mail. Vielen Dank für Ihre Unterstützung der Freiwilligen Feuerwehr Lorsbach e.V.!`;
+      }
+      showStep(6);
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = `Fehler beim Übermitteln: ${err.message}. Bitte versuchen Sie es erneut oder kontaktieren Sie uns direkt unter verein@feuerwehr-lorsbach.de.`;
+        errEl.style.display = 'block';
+      }
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalLabel;
+    }
   });
 
   // ---------- EMAIL ANNOUNCEMENT ----------
