@@ -64,6 +64,7 @@ $iban          = clean($data['iban']          ?? '');
 $bic           = clean($data['bic']           ?? '');
 $kontoinhaber  = clean($data['kontoinhaber']  ?? '');
 $mandatRef     = clean($data['mandatRef']     ?? '');
+$telefon       = clean($data['telefon']       ?? '');
 $datumHeute    = clean($data['datumHeute']    ?? date('d.m.Y'));
 
 // Pflichtfelder prüfen
@@ -110,7 +111,9 @@ $vereinBody = "Sehr geehrter Vorstand der Freiwilligen Feuerwehr Lorsbach e.V.,\
     . "Name:          $vorname $nachname\n"
     . "Geburtsdatum:  $geburtsdatum\n"
     . "Adresse:       $strasse, $plz $ort\n"
-    . "E-Mail:        {$data['email']}\n\n"
+    . "E-Mail:        {$data['email']}\n"
+    . ($telefon ? "Telefon:       $telefon\n" : '')
+    . "\n"
     . "═══════════════════════════════════════\n"
     . "MITGLIEDSBEITRAG\n"
     . "═══════════════════════════════════════\n"
@@ -153,6 +156,7 @@ $antragBody = "Sehr geehrte/r $vorname $nachname,\n\n"
     . "Name:             $vorname $nachname\n"
     . "Geburtsdatum:     $geburtsdatum\n"
     . "Adresse:          $strasse, $plz $ort\n"
+    . ($telefon ? "Telefon:          $telefon\n" : '')
     . "Jährl. Beitrag:   $beitrag €\n"
     . "IBAN:             $iban\n"
     . "Mandatsreferenz:  $mandatRef\n"

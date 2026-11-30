@@ -870,6 +870,10 @@
             <input type="text" id="ort" name="ort" autocomplete="address-level2" required maxlength="60" />
             <span class="error-msg">Bitte geben Sie Ihren Wohnort an.</span>
           </div>
+          <div class="field">
+            <label for="telefon">Telefon <span style="font-weight:normal;color:var(--fw-grey-600);font-size:.85em;">(optional)</span></label>
+            <input type="tel" id="telefon" name="telefon" autocomplete="tel" maxlength="30" placeholder="z. B. 06192 123456" />
+          </div>
         </div>
       </div>
       <div class="card-footer">
@@ -1613,7 +1617,8 @@
       ort: document.getElementById('ort').value.trim(),
       beitrag: parseFloat(document.getElementById('beitrag').value),
       kontoinhaber: document.getElementById('kontoinhaber').value.trim(),
-      iban: document.getElementById('iban').value.trim().toUpperCase()
+      iban: document.getElementById('iban').value.trim().toUpperCase(),
+      telefon: document.getElementById('telefon').value.trim()
     };
   }
 
@@ -1625,6 +1630,7 @@
       ['Geburtsdatum', formatDateDe(d.geburtsdatum)],
       ['Anschrift', `${d.strasse}, ${d.plz} ${d.ort}`],
       ['E-Mail', d.email || '— (nicht angegeben)'],
+      ...(d.telefon ? [['Telefon', d.telefon]] : []),
       ['Jährlicher Beitrag', `${d.beitrag.toFixed(2).replace('.', ',')} €`],
       ['Kontoinhaber', d.kontoinhaber],
       ['IBAN', d.iban]
@@ -1723,7 +1729,7 @@
     const tableRows = [
       [['Vorname und Name', `${d.vorname} ${d.nachname}`], ['Straße und Hausnummer', d.strasse]],
       [['Geburtsdatum', formatDateDe(d.geburtsdatum)], ['Postleitzahl und Ort', `${d.plz} ${d.ort}`]],
-      [['E-Mail-Adresse (optional)', d.email || '']]
+      [['E-Mail-Adresse (optional)', d.email || ''], ['Telefon (optional)', d.telefon || '']]
     ];
     const colW = contentW / 2;
     const rowH = 12;
