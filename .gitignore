@@ -16,3 +16,7 @@ desktop.ini
 # Temporary files
 *.tmp
 *.bak
+
+# Build artifacts
+dist/
+ff-lorsbach-server.zip
