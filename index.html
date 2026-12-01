@@ -1173,7 +1173,7 @@
 
         <button type="button" id="downloadAgain" class="btn btn-secondary">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 3v2H5v14h14V10h2v9q0 .825-.587 1.413T19 21H5q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h9Zm-4 12.6L8.6 14.2L17.8 5H14V3h7v7h-2V6.2L10 15.6Z"/></svg>
-          PDF erneut in neuem Tab öffnen
+          <span id="downloadAgainLabel">PDF erneut in neuem Tab öffnen</span>
         </button>
 
         <div class="email-panel" id="emailPanel" style="display: none;">
@@ -1308,6 +1308,8 @@
       document.getElementById('serverNextSteps').style.display = '';
       const emailPanel = document.getElementById('emailPanel');
       if (emailPanel) emailPanel.style.display = 'none';
+      const lbl = document.getElementById('downloadAgainLabel');
+      if (lbl) lbl.textContent = 'PDF als Nachweis erstellen';
     }
   })();
 
