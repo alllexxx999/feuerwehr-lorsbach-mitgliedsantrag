@@ -140,19 +140,46 @@ $vereinBody = "Sehr geehrter Vorstand der Freiwilligen Feuerwehr Lorsbach e.V.,\
     . "Unterschrift Vorsitzende/r: ____________________\n\n"
     . "Unterschrift stellv. Vorst: ____________________\n\n"
     . "═══════════════════════════════════════\n\n"
-    . "Hinweis: Diese E-Mail wurde dem Antragsteller ($vorname $nachname) in Kopie (CC) zugestellt.\n"
-    . "Der Antragsteller ist darüber informiert, dass er diese E-Mail als Kopie erhalten hat.\n\n"
     . "Mit freundlichen Grüßen\n"
     . "Digitales Antragsformular – Freiwillige Feuerwehr Lorsbach e.V.\n";
 
+// ---- E-MAIL 2: Bestätigung an den Antragsteller (ohne Vorstandsbeschluss) ----
+$antragBody = "Sehr geehrte/r $vorname $nachname,\n\n"
+    . "vielen Dank für Ihren Antrag auf fördernde Mitgliedschaft bei der\n"
+    . "Freiwilligen Feuerwehr Lorsbach e.V.\n\n"
+    . "Ihr Antrag ist bei uns eingegangen und wird in der nächsten Vorstandssitzung\n"
+    . "behandelt. Wir werden Sie anschließend per E-Mail über den Beschluss informieren.\n\n"
+    . "═══════════════════════════════════════\n"
+    . "IHRE ANTRAGSDATEN\n"
+    . "═══════════════════════════════════════\n"
+    . "Name:          $vorname $nachname\n"
+    . "Geburtsdatum:  $geburtsdatum\n"
+    . "Adresse:       $strasse, $plz $ort\n"
+    . ($telefon ? "Telefon:       $telefon\n" : '')
+    . "\n"
+    . "Jährlicher Beitrag:  $beitrag €\n\n"
+    . "SEPA-Mandatsreferenz:  $mandatRef\n"
+    . "Datum:                 $datumHeute\n\n"
+    . "═══════════════════════════════════════\n\n"
+    . "Bei Rückfragen erreichen Sie uns unter:\n"
+    . VEREIN_EMAIL . "\n\n"
+    . "Mit freundlichen Grüßen\n"
+    . "Freiwillige Feuerwehr Lorsbach e.V.\n";
+
 try {
-    // E-Mail an Vorstand, Antragsteller erhält Kopie (CC)
-    $mail = createMailer();
-    $mail->addAddress(VEREIN_EMAIL, VEREIN_NAME);
-    $mail->addCC($data['email'], "$vorname $nachname");
-    $mail->Subject = "Mitgliedsantrag: $vorname $nachname ($datumHeute)";
-    $mail->Body    = $vereinBody;
-    $mail->send();
+    // Mail 1: An den Vorstand (mit Vorstandsbeschluss-Abschnitt)
+    $mail1 = createMailer();
+    $mail1->addAddress(VEREIN_EMAIL, VEREIN_NAME);
+    $mail1->Subject = "Mitgliedsantrag: $vorname $nachname ($datumHeute)";
+    $mail1->Body    = $vereinBody;
+    $mail1->send();
+
+    // Mail 2: Separate Bestätigung an den Antragsteller
+    $mail2 = createMailer();
+    $mail2->addAddress($data['email'], "$vorname $nachname");
+    $mail2->Subject = 'Eingang Ihres Mitgliedsantrags – Freiwillige Feuerwehr Lorsbach';
+    $mail2->Body    = $antragBody;
+    $mail2->send();
 
     echo json_encode(['success' => true]);
 
