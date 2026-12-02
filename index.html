@@ -8,7 +8,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/main.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <style>
 /* ---- Alias-Variablen: main.css → Wizard-CSS ---- */
 :root {
@@ -200,9 +199,6 @@
 .check.checked { border-color: var(--blau); background: var(--eisblau); }
 .check > span { font-size: 14px; color: var(--nachtblau); line-height: 1.5; }
 
-/* Optionale E-Mail-Checkbox */
-.email-check-title { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 4px; }
-.email-check-desc { display: block; font-size: 13px; color: var(--text-grau); }
 
 /* Zusammenfassung Step 5 */
 .summary-grid { display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; margin-bottom: 20px; }
@@ -243,20 +239,6 @@
 .contact-block { font-size: 14px; color: var(--text-grau); margin-top: 20px; }
 .contact-block a { color: var(--blau); }
 
-/* E-Mail-Panel (GitHub-Modus) */
-.email-panel { background: var(--eisblau); border: 1px solid var(--linie); border-radius: 12px; padding: 16px 20px; margin-top: 16px; }
-.email-panel-header { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
-.email-panel-header .icon { color: var(--blau); flex-shrink: 0; margin-top: 2px; }
-.email-panel-header h3 { font-family: var(--schrift-titel); font-size: 16px; color: var(--nachtblau); margin: 0 0 4px; }
-.email-panel-header p { margin: 0; font-size: 13px; color: var(--text-grau); }
-.email-fallback summary { cursor: pointer; font-size: 13px; color: var(--blau); padding: 10px 0; }
-.fallback-content { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
-.fallback-field { background: var(--weiss); border: 1px solid var(--linie); border-radius: 8px; padding: 10px 12px; }
-.fallback-field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-.fallback-field .label { font-size: 12px; color: var(--text-grau); font-weight: 600; }
-.copy-btn { font-size: 12px; color: var(--blau); background: none; border: 1px solid var(--blau); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
-.fallback-field code { font-size: 13px; color: var(--nachtblau); word-break: break-all; }
-.fallback-field pre { font-size: 12px; margin: 0; white-space: pre-wrap; color: var(--nachtblau); }
 
 @media (max-width: 540px) {
   .antrag-card-kopf, .antrag-card-inhalt, .antrag-card-fuss { padding-left: 16px; padding-right: 16px; }
@@ -495,34 +477,19 @@
         <!-- STEP 5 -->
         <section class="step" data-step="5">
           <div class="antrag-card-kopf">
-            <h2 id="step5Heading">5. Zusammenfassung &amp; Antrag einreichen</h2>
-            <p id="step5Desc">Bitte überprüfe deine Angaben vor dem Absenden.</p>
+            <h2>5. Zusammenfassung &amp; Antrag einreichen</h2>
+            <p>Bitte überprüfe deine Angaben. Mit einem Klick wird dein Antrag digital an den Vorstand übermittelt.</p>
           </div>
           <div class="antrag-card-inhalt">
             <dl class="summary-grid" id="summary"></dl>
-
-            <!-- GitHub-Modus -->
-            <div id="githubExtras">
-              <div class="legal-box">
-                <strong>Elektronische Einreichung:</strong> Mit einem Klick öffnet sich dein E-Mail-Programm mit allen Antragsdaten vorausgefüllt. Bitte sende die E-Mail ab – der Vorstand prüft deinen Antrag und benachrichtigt dich über die Aufnahme.
-              </div>
+            <div class="legal-box">
+              <strong>Elektronische Einreichung:</strong> Dein Antrag wird digital an den Vorstand übermittelt. Du erhältst eine Bestätigungs-E-Mail. Die Zustimmung zum SEPA-Lastschriftmandat erfolgt durch deine elektronische Einwilligung im vorherigen Schritt.
             </div>
-
-            <!-- Server-Modus -->
-            <div id="serverExtras" style="display:none">
-              <div class="legal-box">
-                <strong>Elektronische Einreichung:</strong> Dein Antrag wird digital an den Vorstand übermittelt. Du erhältst eine Bestätigungs-E-Mail. Die Zustimmung zum SEPA-Lastschriftmandat erfolgt durch deine elektronische Einwilligung im vorherigen Schritt.
-              </div>
-              <div id="serverError" style="display:none"></div>
-            </div>
+            <div id="serverError" style="display:none"></div>
           </div>
           <div class="antrag-card-fuss">
             <button type="button" class="knopf knopf--rand" data-action="prev">← Zurück</button>
-            <button type="button" id="generatePdfBtn" class="knopf knopf--gold">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-              Antrag per E-Mail einreichen
-            </button>
-            <button type="button" id="submitServerBtn" class="knopf knopf--gold" style="display:none">
+            <button type="button" id="submitServerBtn" class="knopf knopf--gold">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
               Antrag jetzt einreichen
             </button>
@@ -536,7 +503,7 @@
               <svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
             </div>
             <h2 id="successHeading">Antrag eingereicht!</h2>
-            <p class="lead grau" id="successLead">Dein Mitgliedsantrag wurde als PDF generiert. Vielen Dank für deine Unterstützung der Freiwilligen Feuerwehr Lorsbach e.V.!</p>
+            <p class="lead grau" id="successLead">Vielen Dank für deine Unterstützung der Freiwilligen Feuerwehr Lorsbach e.V.!</p>
 
             <div class="email-sent-box" id="emailSentBox" style="display:none">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
@@ -550,51 +517,7 @@
               Dein Antrag wurde dennoch übermittelt. Wende dich bei Fragen an <a href="mailto:verein@feuerwehr-lorsbach.de">verein@feuerwehr-lorsbach.de</a>.
             </div>
 
-            <button type="button" id="downloadAgain" class="knopf knopf--rand" style="margin-top:16px">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-              <span id="downloadAgainLabel">E-Mail erneut öffnen</span>
-            </button>
-
-            <div class="email-panel" id="emailPanel" style="display:none">
-              <div class="email-panel-header">
-                <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></div>
-                <div>
-                  <h3>E-Mail-Programm nicht geöffnet?</h3>
-                  <p>Klicke unten, um dein E-Mail-Programm erneut zu öffnen, oder kopiere die Inhalte manuell.</p>
-                </div>
-              </div>
-              <button type="button" id="openMailBtn" class="knopf knopf--blau">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-                E-Mail-Programm jetzt öffnen
-              </button>
-              <details class="email-fallback">
-                <summary>E-Mail-Programm öffnet sich nicht? Inhalte manuell kopieren</summary>
-                <div class="fallback-content">
-                  <div class="fallback-field">
-                    <div class="fallback-field-head"><span class="label">Empfänger</span><button type="button" class="copy-btn" data-copy="recipient">Kopieren</button></div>
-                    <code>verein@feuerwehr-lorsbach.de</code>
-                  </div>
-                  <div class="fallback-field">
-                    <div class="fallback-field-head"><span class="label">Betreff</span><button type="button" class="copy-btn" data-copy="subject">Kopieren</button></div>
-                    <code id="emailSubjectPreview"></code>
-                  </div>
-                  <div class="fallback-field">
-                    <div class="fallback-field-head"><span class="label">Nachrichtentext</span><button type="button" class="copy-btn" data-copy="body">Text kopieren</button></div>
-                    <pre id="emailBodyPreview"></pre>
-                  </div>
-                </div>
-              </details>
-            </div>
-
-            <div class="next-steps" id="githubNextSteps">
-              <h3>So geht es weiter:</h3>
-              <ol>
-                <li><strong>E-Mail absenden</strong> – falls dein E-Mail-Programm geöffnet hat, sende die vorausgefüllte E-Mail einfach ab.</li>
-                <li><strong>Vorstand prüft deinen Antrag</strong> – du wirst nach der Beschlussfassung benachrichtigt.</li>
-                <li><strong>Willkommen!</strong> – Nach Aufnahme erhältst du deine Mitgliedsnummer.</li>
-              </ol>
-            </div>
-            <div class="next-steps" id="serverNextSteps" style="display:none">
+            <div class="next-steps">
               <h3>So geht es weiter:</h3>
               <ol>
                 <li><strong>Bestätigungs-E-Mail</strong> – du erhältst eine Kopie an deine E-Mail-Adresse.</li>
@@ -625,14 +548,7 @@
 (function () {
   'use strict';
 
-  // ============================================================
-  // DEPLOYMENT-KONFIGURATION
-  // 'github' = GitHub Pages (mailto: Einreichung, keine Server-Abhängigkeit)
-  // 'server' = Feuerwehr-Server (PHP-Backend, digitaler Versand)
-  // ============================================================
-  const DEPLOY_TARGET  = 'server';
-  const PHP_ENDPOINT   = 'send-mail.php';
-  // ============================================================
+  const PHP_ENDPOINT = 'send-mail.php';
 
   // ---------- MANDAT-REFERENZ (Seitenaufruf-invariant) ----------
   const mandatRef = (function () {
@@ -647,68 +563,7 @@
 
   // ---------- STATE ----------
   let currentStep = 1;
-  const totalSteps = 5;
   const form = document.getElementById('antragForm');
-
-  // ---------- DEPLOY-MODUS INITIALISIEREN ----------
-  (function initDeployMode() {
-    if (DEPLOY_TARGET === 'server') {
-      // Step 5: Server-UI einblenden, GitHub-UI ausblenden
-      document.getElementById('step5Heading').textContent = '5. Zusammenfassung & Antrag einreichen';
-      document.getElementById('step5Desc').textContent    = 'Bitte überprüfen Sie Ihre Angaben. Mit einem Klick wird Ihr Antrag digital an den Vorstand übermittelt.';
-      document.getElementById('githubExtras').style.display  = 'none';
-      document.getElementById('serverExtras').style.display  = '';
-      document.getElementById('generatePdfBtn').style.display = 'none';
-      document.getElementById('submitServerBtn').style.display = '';
-      // Success-Seite
-      document.getElementById('githubNextSteps').style.display = 'none';
-      document.getElementById('serverNextSteps').style.display = '';
-      const emailPanel = document.getElementById('emailPanel');
-      if (emailPanel) emailPanel.style.display = 'none';
-      const lbl = document.getElementById('downloadAgainLabel');
-      if (lbl) lbl.textContent = 'PDF als Nachweis erstellen';
-    }
-  })();
-
-  // ---------- BRIEFKOPF-BILDER PRELOAD (für PDF) ----------
-  // Links: Feuerwehr-Helm + Äxte. Rechts: Wappen Hofheim (S/W, aus DOCX-Briefkopf).
-  const BRIEFKOPF_LEFT_URL  = 'feuerwehr_helm_aexte.png';
-  const BRIEFKOPF_RIGHT_URL = 'wappen_hofheim_bw.png';
-  let briefkopfLeftDataUrl = null,  briefkopfLeftDims  = null;
-  let briefkopfRightDataUrl = null, briefkopfRightDims = null;
-
-  async function loadBriefkopfImage(url) {
-    try {
-      const resp = await fetch(url);
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      const blob = await resp.blob();
-      const dataUrl = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-      const dims = await new Promise((resolve) => {
-        const img = new Image();
-        img.onload  = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
-        img.onerror = () => resolve({ w: 1, h: 1 });
-        img.src = dataUrl;
-      });
-      return { dataUrl, dims };
-    } catch (err) {
-      console.warn('Briefkopf-Bild konnte nicht geladen werden (' + url + '):', err);
-      return null;
-    }
-  }
-
-  const briefkopfPromise = Promise.all([
-    loadBriefkopfImage(BRIEFKOPF_LEFT_URL).then(r => {
-      if (r) { briefkopfLeftDataUrl = r.dataUrl; briefkopfLeftDims = r.dims; }
-    }),
-    loadBriefkopfImage(BRIEFKOPF_RIGHT_URL).then(r => {
-      if (r) { briefkopfRightDataUrl = r.dataUrl; briefkopfRightDims = r.dims; }
-    })
-  ]);
 
   // ---------- NAVIGATION ----------
   function showStep(n) {
@@ -847,9 +702,6 @@
       });
     }
   });
-
-  // E-Mail-Adresse ist Pflichtfeld – wird durch die generelle Validierung abgedeckt
-  const originalValidateStep = validateStep;
 
   // ---------- BIRTHDAY AUTO-FORMAT ----------
   const geburtsdatumInput = document.getElementById('geburtsdatum');
@@ -1152,339 +1004,6 @@
     }[c]));
   }
 
-  // ---------- PDF GENERATION ----------
-  function generatePdf() {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-    const d = gatherData();
-    const todayDe = new Date().toLocaleDateString('de-DE');
-    const ort = d.ort || '____________';
-
-    // PDF metadata (shown in browser tab title and as default save-as filename hint)
-    doc.setProperties({
-      title: `Mitgliedsantrag ${d.vorname} ${d.nachname} - FF Lorsbach`,
-      subject: 'Antrag auf fördernde Mitgliedschaft - Freiwillige Feuerwehr Lorsbach e.V.',
-      author: `${d.vorname} ${d.nachname}`,
-      creator: 'Online-Antragsformular FF Lorsbach',
-      keywords: 'Mitgliedsantrag, Feuerwehr Lorsbach, fördernde Mitgliedschaft'
-    });
-
-    const pageW = 210;
-    const margin = 18;
-    const contentW = pageW - 2 * margin;
-    let y = 18;
-
-    // ---- BRIEFKOPF (übernommen aus DOCX) ----
-    // Roter Balken oben
-    doc.setFillColor(200, 16, 46);
-    doc.rect(0, 0, pageW, 4, 'F');
-
-    // Links: Feuerwehr-Helm + Äxte. Rechts: Wappen Hofheim. Titel mittig.
-    const briefkopfY  = 10;
-    const embMaxH = 24;
-    const wapMaxH = 28;
-    const embAspect = (briefkopfLeftDims  && briefkopfLeftDims.h  > 0) ? (briefkopfLeftDims.w  / briefkopfLeftDims.h)  : 1.4;
-    const wapAspect = (briefkopfRightDims && briefkopfRightDims.h > 0) ? (briefkopfRightDims.w / briefkopfRightDims.h) : 0.95;
-    const embW = embMaxH * embAspect;
-    const wapW = wapMaxH * wapAspect;
-
-    if (briefkopfLeftDataUrl) {
-      try { doc.addImage(briefkopfLeftDataUrl, 'PNG', margin, briefkopfY, embW, embMaxH, undefined, 'FAST'); }
-      catch (e) { console.warn('Linkes Emblem konnte nicht eingebettet werden:', e); }
-    }
-    if (briefkopfRightDataUrl) {
-      try { doc.addImage(briefkopfRightDataUrl, 'PNG', pageW - margin - wapW, briefkopfY, wapW, wapMaxH, undefined, 'FAST'); }
-      catch (e) { console.warn('Rechtes Wappen konnte nicht eingebettet werden:', e); }
-    }
-
-    // Titel zentriert (vertikal mittig zu den Bildern)
-    doc.setTextColor(0, 0, 0);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(17);
-    doc.text('ANTRAG AUF MITGLIEDSCHAFT', pageW / 2, briefkopfY + 13, { align: 'center' });
-    doc.setFontSize(10.5);
-    doc.text('IN DER FREIWILLIGEN FEUERWEHR LORSBACH E.V.', pageW / 2, briefkopfY + 20, { align: 'center' });
-
-    // Schwarze 0,5 mm Trennlinie unterhalb des Briefkopfs
-    y = briefkopfY + Math.max(embMaxH, wapMaxH) + 4;
-    doc.setDrawColor(0, 0, 0);
-    doc.setLineWidth(0.5);
-    doc.line(margin, y, pageW - margin, y);
-    y += 8;
-
-    // ---- INTRO TEXT ----
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10.5);
-    const introText = `Ich möchte förderndes Mitglied der Freiwilligen Feuerwehr Lorsbach e.V. werden und verpflichte mich hiermit zur jährlichen Zahlung des Mitgliedsbeitrags in Höhe von`;
-    const introLines = doc.splitTextToSize(introText, contentW);
-    doc.text(introLines, margin, y);
-    y += introLines.length * 5 + 2;
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(13);
-    doc.text(`${d.beitrag.toFixed(2).replace('.', ',')} Euro`, margin, y);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10.5);
-    doc.text('(Mindestmitgliedsbeitrag 10 Euro pro Jahr) per Lastschriftmandat.', margin + 32, y);
-    y += 8;
-
-    // ---- PERSONAL DATA TABLE ----
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10.5);
-    doc.text('Persönliche Daten:', margin, y);
-    y += 5;
-
-    const tableRows = [
-      [['Vorname und Name', `${d.vorname} ${d.nachname}`], ['Straße und Hausnummer', d.strasse]],
-      [['Geburtsdatum', formatDateDe(d.geburtsdatum)], ['Postleitzahl und Ort', `${d.plz} ${d.ort}`]],
-      [['E-Mail-Adresse (optional)', d.email || ''], ['Telefon (optional)', d.telefon || '']]
-    ];
-    const colW = contentW / 2;
-    const rowH = 12;
-
-    doc.setDrawColor(120, 120, 120);
-    doc.setLineWidth(0.2);
-
-    tableRows.forEach((row, idx) => {
-      const isFull = row.length === 1;
-      row.forEach((cell, cidx) => {
-        const x = margin + (isFull ? 0 : cidx * colW);
-        const w = isFull ? contentW : colW;
-        doc.rect(x, y, w, rowH);
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8);
-        doc.setTextColor(80, 80, 80);
-        doc.text(cell[0], x + 2, y + 3.5);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(11);
-        doc.setTextColor(0, 0, 0);
-        const val = doc.splitTextToSize(cell[1] || '', w - 4);
-        doc.text(val[0] || '', x + 2, y + 9);
-      });
-      y += rowH;
-    });
-
-    y += 6;
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10);
-    doc.setTextColor(0, 0, 0);
-    doc.text('Ich habe die rückseitige Datenschutzerklärung gelesen und stimme ihr zu.', margin, y);
-    y += 12;
-
-    // Signature line
-    doc.setLineWidth(0.3);
-    doc.line(margin, y, margin + 90, y);
-    y += 4;
-    doc.setFontSize(9);
-    doc.setTextColor(80, 80, 80);
-    doc.text(`${ort}, ${todayDe} – Unterschrift`, margin, y);
-    y += 4;
-    doc.text('(ggf. Unterschrift des gesetzlichen Vertreters)', margin, y);
-
-    y += 10;
-    // ---- SEPA SECTION ----
-    doc.setFillColor(245, 245, 245);
-    doc.rect(margin, y, contentW, 7, 'F');
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(12);
-    doc.setTextColor(200, 16, 46);
-    doc.text('SEPA-Lastschriftmandat', margin + 2, y + 5);
-    y += 11;
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9.5);
-    doc.setTextColor(0, 0, 0);
-    doc.text('Freiwillige Feuerwehr Lorsbach e.V., Im Lorsbachtal 13, 65719 Hofheim am Taunus', margin, y);
-    y += 4.5;
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
-    doc.text('Gläubiger-Identifikationsnummer: DE35ZZZ00000281997', margin, y);
-    y += 4;
-    doc.text(`Mandatsreferenz: ${mandatRef}`, margin, y);
-    y += 5;
-
-    const sepaText = 'Ich ermächtige die Freiwillige Feuerwehr Lorsbach e.V., Zahlungen von meinem Konto mittels Lastschrift einzuziehen. Zugleich weise ich mein Kreditinstitut an, die von der Freiwilligen Feuerwehr Lorsbach e.V. auf mein Konto gezogenen Lastschriften einzulösen. Hinweis: Ich kann innerhalb von acht Wochen, beginnend mit dem Belastungsdatum, die Erstattung des belasteten Betrages verlangen. Es gelten dabei die mit meinem Kreditinstitut vereinbarten Bedingungen.';
-    const sepaLines = doc.splitTextToSize(sepaText, contentW);
-    doc.text(sepaLines, margin, y);
-    y += sepaLines.length * 4 + 2;
-    doc.setFont('helvetica', 'bold');
-    doc.text('Zahlungsart: Wiederkehrende Zahlung', margin, y);
-    y += 7;
-
-    // Kontoinhaber
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
-    doc.setTextColor(80, 80, 80);
-    doc.text('Kontoinhaber:', margin, y);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
-    doc.setTextColor(0, 0, 0);
-    doc.text(d.kontoinhaber, margin + 22, y);
-    y += 6;
-
-    // IBAN
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
-    doc.setTextColor(80, 80, 80);
-    doc.text('IBAN:', margin, y);
-    doc.setFont('courier', 'bold');
-    doc.setFontSize(12);
-    doc.setTextColor(0, 0, 0);
-    doc.text(d.iban, margin + 22, y);
-    y += 10;
-
-    // Signature line for SEPA
-    doc.setDrawColor(0, 0, 0);
-    doc.setLineWidth(0.3);
-    doc.line(margin, y, margin + 90, y);
-    y += 4;
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
-    doc.setTextColor(80, 80, 80);
-    doc.text(`${ort}, ${todayDe} – Unterschrift des Kontoinhabers`, margin, y);
-
-    y += 12;
-    // Vorstandsfeld
-    doc.setDrawColor(120, 120, 120);
-    doc.setLineWidth(0.2);
-    const boxW = contentW / 2 - 2;
-    doc.rect(margin, y, boxW, 14);
-    doc.rect(margin + boxW + 4, y, boxW, 14);
-    doc.setFontSize(8);
-    doc.setTextColor(120, 120, 120);
-    doc.text('Aufnahme durch Vorstandsbeschluss am:', margin + 2, y + 4);
-    doc.text('Datum, Unterschrift des 1. Vorsitzenden', margin + boxW + 6, y + 4);
-
-    // ---------- PAGE 2 — DATENSCHUTZ ----------
-    doc.addPage();
-    let y2 = 20;
-    doc.setFillColor(200, 16, 46);
-    doc.rect(0, 0, pageW, 4, 'F');
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(16);
-    doc.setTextColor(0, 0, 0);
-    doc.text('Datenschutzerklärung', pageW / 2, y2, { align: 'center' });
-    y2 += 4;
-    doc.setDrawColor(0, 0, 0);
-    doc.line(pageW / 2 - 25, y2, pageW / 2 + 25, y2);
-    y2 += 8;
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
-    doc.setTextColor(40, 40, 40);
-
-    const dsParas = [
-      'Unter Beachtung der gesetzlichen Vorgaben und Bestimmungen der EU-Datenschutzgrundverordnung (DSGVO) und des Bundesdatenschutzgesetzes (BDSG) werden zur Erfüllung der Zwecke und Aufgaben des Vereins personenbezogene Daten über persönliche und sachliche Verhältnisse der Mitglieder des Vereins erhoben und in den vereinseigenen EDV-Systemen gespeichert, genutzt und verarbeitet.',
-      'Verantwortliche Stelle im Sinne des § 3 (7) BDSG bzw. Art. 4 lit. 7 DSGVO ist der Vorstand der Freiwilligen Feuerwehr Lorsbach e.V. im Sinne von § 26 BGB (Vorsitzender, stellvertretender Vorsitzender, Rechnungsführer, Schriftführer).',
-      'Freiwillige Feuerwehr Lorsbach e.V.\nIm Lorsbachtal 13\n65719 Hofheim\nTelefon: 06192 / 9869957\nE-Mail: verein@feuerwehr-lorsbach.de',
-      'Mit dem Beitritt des Mitglieds nimmt der Verein alle für die Mitgliedschaft im Verein relevanten Daten (Name, Anschrift, Geburtsdatum, E-Mail-Adresse, Bankverbindung) auf. Weitere vom EDV-System erfasste Daten sind eine Mitgliedsnummer, Datum des Beitrittes und zugehörige Abteilung (z.B. förderndes Mitglied). Diese Daten sind im Sinne von Art. 6 Nr. 1 lit. b und c DSGVO notwendig, um die Mitgliedschaft zu verwalten (z.B. Beitragseinzug oder Ausstellung einer Spendenquittung).',
-      'Sonstige freiwillige Angaben der Mitglieder werden grundsätzlich nur verarbeitet oder genutzt, wenn sie zur Förderung des Vereinszweckes nützlich sind (z.B. Einladung zu einer Ehrung) und keine Anhaltspunkte bestehen, dass die betroffene Person ein schutzwürdiges Interesse hat, das der Verarbeitung oder Nutzung entgegensteht (Art. 6 DSGVO).',
-      'Die personenbezogenen Daten werden dabei durch geeignete technische und organisatorische Maßnahmen vor der Kenntnisnahme Dritter geschützt. Wir sichern Ihnen zu, Ihre personenbezogenen Daten vertraulich zu behandeln und nicht an Stellen außerhalb der Freiwilligen Feuerwehr Lorsbach e.V. weiterzugeben, solange dazu keine rechtliche Verpflichtung vorliegt. Eine Nutzung Ihrer personenbezogenen Daten für Werbezwecke findet nicht statt.',
-      'Jedes Mitglied hat das Recht darauf,'
-    ];
-    dsParas.forEach(p => {
-      const lines = doc.splitTextToSize(p, contentW);
-      doc.text(lines, margin, y2);
-      y2 += lines.length * 4.2 + 2;
-    });
-
-    const rights = [
-      'Auskunft über die zu seiner Person gespeicherten Daten zu erhalten,',
-      'dass die zu seiner Person gespeicherten Daten berichtigt werden, wenn sie unrichtig sind,',
-      'dass die zu seiner Person gespeicherten Daten gesperrt werden, wenn sich bei behaupteten Fehlern weder deren Richtigkeit noch deren Unrichtigkeit feststellen lässt,',
-      'dass die zu seiner Person gespeicherten Daten gelöscht werden, wenn die Speicherung unzulässig war oder die Zwecke, für die sie erhoben und gespeichert wurden, nicht mehr notwendig sind,',
-      'der Verarbeitung seiner personenbezogenen Daten zu widersprechen,',
-      'seine Daten in einem strukturierten, gängigen Format zu erhalten.'
-    ];
-    rights.forEach(r => {
-      const lines = doc.splitTextToSize('• ' + r, contentW - 4);
-      doc.text(lines, margin + 4, y2);
-      y2 += lines.length * 4.2 + 1;
-    });
-
-    y2 += 2;
-    const lastParas = [
-      'Jedes Mitglied hat die Pflicht, der Freiwilligen Feuerwehr Lorsbach e.V. eine Änderung der für die Mitgliedschaft relevanten Daten (Name, Anschrift, E-Mail-Adresse, Bankverbindung) unaufgefordert mitzuteilen.',
-      'Nach einer Beendigung der Mitgliedschaft werden Ihre personenbezogenen Daten gelöscht, soweit sie nicht entsprechend rechtlicher Vorgaben aufbewahrt werden müssen.',
-      'Unbeschadet eines anderweitigen verwaltungsrechtlichen oder gerichtlichen Rechtsbehelfs steht Ihnen das Recht auf Beschwerde bei einer Aufsichtsbehörde zu, wenn Sie der Ansicht sind, dass die Verarbeitung der Sie betreffenden personenbezogenen Daten gegen die DSGVO verstößt.'
-    ];
-    lastParas.forEach(p => {
-      const lines = doc.splitTextToSize(p, contentW);
-      doc.text(lines, margin, y2);
-      y2 += lines.length * 4.2 + 2;
-    });
-
-    // Open in a new browser tab (or fall back to download if popups are blocked)
-    const filename = `Mitgliedsantrag_FFL_${d.nachname.replace(/[^a-zA-Z0-9äöüÄÖÜß-]/g, '')}_${d.vorname.replace(/[^a-zA-Z0-9äöüÄÖÜß-]/g, '')}.pdf`;
-    const blob = doc.output('blob');
-    const blobUrl = URL.createObjectURL(blob);
-    const newTab = window.open(blobUrl, '_blank');
-
-    if (!newTab || newTab.closed || typeof newTab.closed === 'undefined') {
-      // Popup blocked — fall back to download
-      doc.save(filename);
-      URL.revokeObjectURL(blobUrl);
-      return { method: 'download', filename };
-    }
-
-    // Revoke the blob URL after some time so the browser can free memory
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 5 * 60 * 1000);
-    return { method: 'tab', filename };
-  }
-
-  // ---------- GENERATE BUTTON ----------
-  const generateBtn = document.getElementById('generatePdfBtn');
-  generateBtn.addEventListener('click', () => {
-    // Re-validate everything
-    let allOk = true;
-    for (let s = 1; s <= 4; s++) {
-      if (!originalValidateStep(s)) { allOk = false; break; }
-    }
-    if (!allOk) {
-      alert('Bitte überprüfe deine Angaben – einige Felder sind unvollständig.');
-      return;
-    }
-
-    // Open email client with full submission data
-    const a = document.createElement('a');
-    a.href = buildSubmissionMailto();
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-
-    const successMandatRefEl = document.getElementById('successMandatRef');
-    if (successMandatRefEl) successMandatRefEl.textContent = mandatRef;
-
-    const successLead = document.getElementById('successLead');
-    if (successLead) {
-      successLead.textContent = 'Dein E-Mail-Programm wurde geöffnet. Bitte sende die vorausgefüllte E-Mail ab, um deinen Antrag beim Vorstand einzureichen.';
-    }
-
-    // Always show the email panel as fallback
-    const emailPanel = document.getElementById('emailPanel');
-    if (emailPanel) {
-      emailPanel.style.display = 'block';
-      populateEmailPreview();
-    }
-
-    showStep(6);
-  });
-
-  document.getElementById('downloadAgain').addEventListener('click', () => {
-    if (DEPLOY_TARGET === 'github') {
-      const a = document.createElement('a');
-      a.href = buildSubmissionMailto();
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    } else {
-      briefkopfPromise.then(() => generatePdf()).catch(e => console.error(e));
-    }
-  });
-
   // ---------- SERVER-MODUS: ANTRAG EINREICHEN ----------
   document.getElementById('submitServerBtn').addEventListener('click', async () => {
     const btn = document.getElementById('submitServerBtn');
@@ -1494,7 +1013,7 @@
     let allOk = true;
     let failStep = 1;
     for (let s = 1; s <= 4; s++) {
-      if (!originalValidateStep(s)) { allOk = false; failStep = s; break; }
+      if (!validateStep(s)) { allOk = false; failStep = s; break; }
     }
     if (!allOk) {
       showStep(failStep);
@@ -1503,7 +1022,7 @@
 
     const d = gatherData();
     const datumHeute = new Date().toLocaleDateString('de-DE');
-    const bic = document.getElementById('bic') ? document.getElementById('bic').value.trim() : '';
+    const bic = '';
 
     const payload = {
       vorname: d.vorname, nachname: d.nachname,
@@ -1562,140 +1081,6 @@
       btn.innerHTML = originalLabel;
     }
   });
-
-  // ---------- EMAIL ANNOUNCEMENT ----------
-  const EMAIL_RECIPIENT = 'verein@feuerwehr-lorsbach.de';
-
-  function buildEmailSubject() {
-    const d = gatherData();
-    return `Mitgliedsantrag – ${d.vorname} ${d.nachname}`.trim();
-  }
-
-  function buildEmailBody() {
-    const d = gatherData();
-    const fullName = `${d.vorname} ${d.nachname}`.trim();
-    const bic = document.getElementById('bic') ? document.getElementById('bic').value.trim() : '';
-    const lines = [
-      'Sehr geehrter Vorstand der Freiwilligen Feuerwehr Lorsbach e.V.,',
-      '',
-      'hiermit beantrage ich die fördernde Mitgliedschaft im Verein.',
-      '',
-      '── Persönliche Daten ──────────────────────────',
-      `Name:            ${fullName}`,
-      `Geburtsdatum:    ${formatDateDe(d.geburtsdatum)}`,
-      `Anschrift:       ${d.strasse}, ${d.plz} ${d.ort}`,
-    ];
-    if (d.email)   lines.push(`E-Mail:          ${d.email}`);
-    if (d.telefon) lines.push(`Telefon:         ${d.telefon}`);
-    lines.push('');
-    lines.push('── Mitgliedsbeitrag ───────────────────────────');
-    lines.push(`Jährlicher Beitrag: ${d.beitrag.toFixed(2).replace('.', ',')} €`);
-    lines.push('');
-    lines.push('── SEPA-Lastschriftmandat ─────────────────────');
-    lines.push(`Kontoinhaber:    ${d.kontoinhaber}`);
-    lines.push(`IBAN:            ${d.iban}`);
-    if (bic) lines.push(`BIC:             ${bic}`);
-    lines.push(`Mandatsreferenz: ${mandatRef}`);
-    lines.push(`Datum:           ${new Date().toLocaleDateString('de-DE')}`);
-    lines.push('');
-    lines.push('Das SEPA-Lastschriftmandat wurde im Online-Formular elektronisch erteilt.');
-    lines.push('');
-    lines.push('Mit freundlichen Grüßen');
-    lines.push(fullName);
-    lines.push('');
-    lines.push('---');
-    lines.push('Dieser Antrag wurde über das Online-Formular ausgefüllt:');
-    lines.push('https://alllexxx999.github.io/feuerwehr-lorsbach-mitgliedsantrag/');
-    return lines.join('\n');
-  }
-
-  function buildSubmissionMailto() {
-    const subject = buildEmailSubject();
-    const body = buildEmailBody().replace(/\n/g, '\r\n');
-    return 'mailto:' + EMAIL_RECIPIENT
-      + '?subject=' + encodeURIComponent(subject)
-      + '&body=' + encodeURIComponent(body);
-  }
-
-  // kept for openMailBtn compatibility
-  function buildAnnouncementMailto() { return buildSubmissionMailto(); }
-
-  function populateEmailPreview() {
-    const s = document.getElementById('emailSubjectPreview');
-    const b = document.getElementById('emailBodyPreview');
-    if (s) s.textContent = buildEmailSubject();
-    if (b) b.textContent = buildEmailBody();
-  }
-
-  // Explicit "open mail" button on success page
-  const openMailBtn = document.getElementById('openMailBtn');
-  if (openMailBtn) {
-    const originalBtnHTML = openMailBtn.innerHTML;
-    openMailBtn.addEventListener('click', () => {
-      const url = buildAnnouncementMailto();
-      // Use a real anchor element with target=_self for maximum mailto-handler compatibility
-      const a = document.createElement('a');
-      a.href = url;
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-
-      // Strong visual feedback so user notices something happened
-      openMailBtn.classList.add('sent');
-      openMailBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> E-Mail-Programm geöffnet – bitte prüfen';
-      setTimeout(() => {
-        openMailBtn.classList.remove('sent');
-        openMailBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg> Erneut öffnen';
-      }, 4000);
-    });
-  }
-
-  // Copy-to-clipboard for fallback fields
-  async function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
-    }
-    // Fallback for older browsers / insecure contexts
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.top = '0';
-    ta.style.left = '0';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch (_) {}
-    document.body.removeChild(ta);
-    return ok;
-  }
-
-  document.querySelectorAll('.copy-btn[data-copy]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const what = btn.dataset.copy;
-      let text = '';
-      if (what === 'recipient') text = EMAIL_RECIPIENT;
-      else if (what === 'subject') text = buildEmailSubject();
-      else if (what === 'body') text = buildEmailBody();
-      if (!text) return;
-
-      const ok = await copyText(text);
-      const original = btn.textContent;
-      if (ok) {
-        btn.classList.add('copied');
-        btn.textContent = '✓ Kopiert';
-      } else {
-        btn.textContent = '✗ Fehler';
-      }
-      setTimeout(() => {
-        btn.classList.remove('copied');
-        btn.textContent = original;
-      }, 2000);
-    });
-  });
-
 
   // ---------- PREVENT FORM SUBMIT ----------
   form.addEventListener('submit', e => e.preventDefault());
