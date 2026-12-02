@@ -1,1269 +1,581 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Antrag auf fördernde Mitgliedschaft – Freiwillige Feuerwehr Lorsbach e.V.</title>
-<meta name="description" content="Werden Sie förderndes Mitglied der Freiwilligen Feuerwehr Lorsbach e.V. – einfacher Online-Antrag mit Druck-PDF." />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Condensed:wght@700;900&display=swap" rel="stylesheet" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mitgliedsantrag – Freiwillige Feuerwehr Lorsbach</title>
+<meta name="description" content="Fördernde Mitgliedschaft bei der Freiwilligen Feuerwehr Lorsbach e.V. – einfacher Online-Antrag.">
+<link rel="stylesheet" href="css/main.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <style>
-  :root {
-    --fw-red: #c8102e;
-    --fw-red-dark: #9a0c23;
-    --fw-red-light: #e63946;
-    --fw-black: #1a1a1a;
-    --fw-grey-900: #2c2c2c;
-    --fw-grey-700: #4a4a4a;
-    --fw-grey-500: #757575;
-    --fw-grey-300: #cccccc;
-    --fw-grey-100: #f5f5f5;
-    --fw-grey-50:  #fafafa;
-    --fw-gold: #d4af37;
-    --fw-white: #ffffff;
-    --fw-success: #2e7d32;
-    --fw-error: #c62828;
-    --shadow-sm: 0 1px 2px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.08);
-    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.10), 0 2px 4px -1px rgba(0,0,0,0.06);
-    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.10), 0 4px 6px -2px rgba(0,0,0,0.05);
-    --radius-sm: 4px;
-    --radius-md: 8px;
-    --radius-lg: 12px;
-  }
+/* ---- Nur Wizard-Mechanik: keine eigenen Farben, nur Website-Variablen ---- */
+:root {
+  --error: var(--jugend);
+}
 
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: var(--fw-grey-100);
-    color: var(--fw-black);
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
-  }
+/* Schritt-Sichtbarkeit */
+.step { display: none; }
+.step.active { display: block; }
 
-  /* ---------- HEADER ---------- */
-  .site-header {
-    background: linear-gradient(180deg, var(--fw-red) 0%, var(--fw-red-dark) 100%);
-    color: var(--fw-white);
-    border-bottom: 4px solid var(--fw-black);
-    box-shadow: var(--shadow-md);
-  }
-  .header-inner {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 24px 24px;
-    display: flex;
-    align-items: center;
-    gap: 24px;
-  }
-  .logo {
-    width: 88px;
-    height: 88px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));
-  }
-  .logo img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-  }
-  .logo svg { width: 50px; height: 50px; }
-  .header-title {
-    font-family: 'Roboto Condensed', 'Roboto', sans-serif;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-  .header-title .eyebrow {
-    font-size: 13px;
-    font-weight: 700;
-    opacity: 0.9;
-    letter-spacing: 2px;
-    margin-bottom: 4px;
-  }
-  .header-title h1 {
-    margin: 0;
-    font-size: clamp(20px, 3.5vw, 30px);
-    line-height: 1.1;
-  }
-  .header-title .subtitle {
-    font-size: 14px;
-    font-weight: 500;
-    opacity: 0.95;
-    text-transform: none;
-    letter-spacing: 0;
-    margin-top: 6px;
-  }
+/* Fortschrittsanzeige */
+.fortschritt {
+  display: flex; align-items: flex-start; justify-content: center;
+  gap: 0; margin: 0 0 40px; list-style: none; padding: 0;
+  overflow-x: auto;
+}
+.step-indicator {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  flex: 1; min-width: 56px; max-width: 100px; position: relative; cursor: default;
+}
+.step-indicator:not(:last-child)::after {
+  content: ''; position: absolute; top: 20px; left: 50%; width: 100%;
+  height: 2px; background: var(--linie); z-index: 0;
+}
+.step-indicator.done:not(:last-child)::after { background: var(--gold); }
+.step-circle {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--linie); display: flex; align-items: center; justify-content: center;
+  font-family: var(--schrift-titel); font-weight: 700; font-size: 15px;
+  color: var(--text-grau); position: relative; z-index: 1; transition: background .2s, color .2s;
+}
+.step-indicator.active .step-circle { background: var(--nachtblau); color: var(--gold); }
+.step-indicator.done .step-circle { background: var(--gold); color: var(--nachtblau); }
+.step-label {
+  font-size: 12px; font-family: var(--schrift-text); color: var(--text-grau);
+  text-align: center; white-space: nowrap;
+}
+.step-indicator.active .step-label { color: var(--nachtblau); font-weight: 700; }
+.step-indicator.done .step-label { color: var(--blau); }
 
-  /* ---------- INTRO ---------- */
-  .intro-bar {
-    background: var(--fw-black);
-    color: var(--fw-white);
-    padding: 14px 24px;
-    font-size: 14px;
-    text-align: center;
-  }
-  .intro-bar strong { color: var(--fw-gold); }
+/* Formularkarte */
+.antrag-card {
+  background: var(--weiss); border-radius: 20px;
+  border: 1px solid var(--linie); overflow: hidden;
+}
+.antrag-card-kopf {
+  padding: 24px 28px 20px;
+  border-bottom: 1px solid var(--linie);
+}
+.antrag-card-kopf h2 {
+  font-family: var(--schrift-titel); font-weight: 700;
+  font-size: clamp(20px, 3vw, 26px); color: var(--nachtblau); margin: 0 0 6px;
+}
+.antrag-card-kopf p { margin: 0; color: var(--text-grau); font-size: 15px; }
+.antrag-card-inhalt { padding: 24px 28px; }
+.antrag-card-fuss {
+  padding: 16px 28px; border-top: 1px solid var(--linie);
+  background: var(--eisblau); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+}
 
-  /* ---------- MAIN LAYOUT ---------- */
-  main {
-    max-width: 880px;
-    margin: 32px auto;
-    padding: 0 16px 64px;
-  }
+/* Feldlayout */
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+.field-grid .full { grid-column: 1 / -1; }
+@media (max-width: 600px) { .field-grid { grid-template-columns: 1fr; } .field-grid .full { grid-column: 1; } }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 14px; font-weight: 600; color: var(--nachtblau); font-family: var(--schrift-text); }
+.field .req { color: var(--error); font-weight: 700; }
+.field .hint { font-size: 13px; color: var(--text-grau); }
+.field .error-msg { font-size: 13px; color: var(--error); display: none; }
+.field input[aria-invalid="true"] { border-color: var(--error) !important; }
+.field input[aria-invalid="true"] + .iban-status + .hint { display: none; }
+.field input[aria-invalid="true"] ~ .error-msg,
+.field input[aria-invalid="true"] + .error-msg { display: block; }
 
-  /* ---------- PROGRESS ---------- */
-  .progress {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 24px;
-    background: var(--fw-white);
-    padding: 16px;
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-sm);
-  }
-  .step-indicator {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    flex: 1;
-    position: relative;
-    gap: 6px;
-    min-width: 0;
-  }
-  .step-indicator:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    top: 16px;
-    left: 60%;
-    right: -40%;
-    height: 3px;
-    background: var(--fw-grey-300);
-    z-index: 0;
-  }
-  .step-indicator.done:not(:last-child)::after { background: var(--fw-red); }
-  .step-circle {
-    width: 34px; height: 34px;
-    border-radius: 50%;
-    background: var(--fw-grey-300);
-    color: var(--fw-white);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    z-index: 1;
-    transition: background 0.25s;
-    font-size: 14px;
-  }
-  .step-indicator.active .step-circle {
-    background: var(--fw-red);
-    box-shadow: 0 0 0 4px rgba(200, 16, 46, 0.18);
-  }
-  .step-indicator.done .step-circle { background: var(--fw-red); }
-  .step-indicator.done .step-circle::before { content: '✓'; }
-  .step-indicator.done .step-circle .num { display: none; }
-  .step-label {
-    font-size: 11px;
-    color: var(--fw-grey-700);
-    text-align: center;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-    line-height: 1.2;
-  }
-  .step-indicator.active .step-label { color: var(--fw-black); font-weight: 700; }
+/* Formular-Inputs */
+.formular input[type="text"],
+.formular input[type="email"],
+.formular input[type="tel"],
+.formular input[type="number"] {
+  width: 100%; padding: 10px 12px; border: 1.5px solid var(--linie);
+  border-radius: 10px; font-size: 16px; font-family: var(--schrift-text);
+  color: var(--nachtblau); background: var(--weiss); box-sizing: border-box;
+  transition: border-color .15s;
+}
+.formular input:focus { outline: 2px solid var(--gold); outline-offset: 1px; border-color: var(--blau); }
 
-  /* ---------- CARD / FORM ---------- */
-  .card {
-    background: var(--fw-white);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-md);
-    overflow: hidden;
-    border-top: 4px solid var(--fw-red);
-  }
-  .card-header {
-    padding: 24px 32px 16px;
-    border-bottom: 1px solid var(--fw-grey-100);
-  }
-  .card-header h2 {
-    margin: 0;
-    font-family: 'Roboto Condensed', sans-serif;
-    font-weight: 700;
-    font-size: 22px;
-    text-transform: uppercase;
-    color: var(--fw-black);
-    letter-spacing: 0.5px;
-  }
-  .card-header p {
-    margin: 6px 0 0;
-    color: var(--fw-grey-700);
-    font-size: 14px;
-  }
-  .card-body { padding: 24px 32px; }
-  .card-footer {
-    padding: 16px 32px 24px;
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    border-top: 1px solid var(--fw-grey-100);
-    background: var(--fw-grey-50);
-  }
+/* Beitrags-Schnellwahl */
+.amount-wrap { position: relative; }
+.amount-wrap input { padding-right: 36px; }
+.amount-wrap::after { content: '€'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-grau); pointer-events: none; font-size: 15px; }
+.amount-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.amount-quick button {
+  padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--linie);
+  background: var(--weiss); color: var(--nachtblau); font-weight: 600;
+  font-family: var(--schrift-text); font-size: 15px; cursor: pointer; transition: all .15s;
+}
+.amount-quick button:hover { border-color: var(--blau); color: var(--blau); }
+.amount-quick button.active { background: var(--nachtblau); border-color: var(--nachtblau); color: var(--gold); }
 
-  .step { display: none; }
-  .step.active { display: block; animation: fadeIn 0.25s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* IBAN */
+.iban-wrap { position: relative; display: flex; align-items: center; }
+.iban-wrap input { flex: 1; font-family: ui-monospace, monospace; letter-spacing: .05em; }
+.iban-status { position: absolute; right: 12px; font-size: 18px; }
 
-  /* ---------- FORM ELEMENTS ---------- */
-  .field-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px 20px;
-  }
-  .field-grid .full { grid-column: 1 / -1; }
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .field label {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--fw-grey-900);
-    letter-spacing: 0.2px;
-  }
-  .field label .req { color: var(--fw-red); font-weight: 700; }
-  .field .hint {
-    font-size: 12px;
-    color: var(--fw-grey-500);
-    margin-top: -2px;
-  }
-  .field input[type="text"],
-  .field input[type="email"],
-  .field input[type="number"],
-  .field input[type="date"],
-  .field input[type="tel"] {
-    padding: 11px 12px;
-    border: 1.5px solid var(--fw-grey-300);
-    border-radius: var(--radius-sm);
-    font-size: 15px;
-    font-family: inherit;
-    color: var(--fw-black);
-    background: var(--fw-white);
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
-  .field input:focus {
-    outline: none;
-    border-color: var(--fw-red);
-    box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.15);
-  }
-  .field input[aria-invalid="true"] {
-    border-color: var(--fw-error);
-    background: #fff5f5;
-  }
-  .field .error-msg {
-    color: var(--fw-error);
-    font-size: 12px;
-    font-weight: 500;
-    display: none;
-  }
-  .field input[aria-invalid="true"] ~ .error-msg { display: block; }
+/* SEPA-Mandatsbox */
+.mandate-box {
+  margin-top: 20px; border: 1.5px solid var(--linie); border-radius: 12px;
+  padding: 16px 20px; background: var(--eisblau);
+}
+.mandate-box h4 { margin: 0 0 12px; font-family: var(--schrift-titel); font-size: 15px; color: var(--nachtblau); font-weight: 700; }
+.mandate-row { display: flex; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--linie); font-size: 14px; }
+.mandate-row:last-child { border-bottom: none; }
+.mandate-label { color: var(--text-grau); min-width: 140px; flex-shrink: 0; }
+.mandate-value { color: var(--nachtblau); font-weight: 500; }
 
-  /* Amount input */
-  .amount-wrap {
-    position: relative;
-  }
-  .amount-wrap input {
-    padding-right: 28px;
-    font-weight: 700;
-    font-size: 18px;
-    text-align: right;
-  }
-  .amount-wrap::after {
-    content: '€';
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-weight: 700;
-    color: var(--fw-grey-700);
-    font-size: 18px;
-    pointer-events: none;
-  }
-  .amount-quick {
-    display: flex;
-    gap: 8px;
-    margin-top: 8px;
-    flex-wrap: wrap;
-  }
-  .amount-quick button {
-    background: var(--fw-white);
-    border: 1.5px solid var(--fw-grey-300);
-    border-radius: 20px;
-    padding: 6px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s;
-    color: var(--fw-grey-700);
-  }
-  .amount-quick button:hover { border-color: var(--fw-red); color: var(--fw-red); }
-  .amount-quick button.active {
-    background: var(--fw-red);
-    border-color: var(--fw-red);
-    color: var(--fw-white);
-  }
+/* Datenschutz-Klappbox */
+.legal-collapse { border: 1px solid var(--linie); border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+.legal-collapse summary { cursor: pointer; padding: 12px 16px; font-weight: 600; font-size: 14px; color: var(--blau); background: var(--eisblau); list-style: none; }
+.legal-collapse summary::-webkit-details-marker { display: none; }
+.legal-collapse .content { padding: 16px; font-size: 14px; color: var(--text-grau); }
+.legal-collapse .content h4 { color: var(--nachtblau); font-size: 14px; margin: 16px 0 4px; }
+.legal-collapse .content p, .legal-collapse .content ul { margin: 0 0 8px; }
 
-  /* IBAN input */
-  .iban-wrap {
-    position: relative;
-  }
-  .field input.iban {
-    font-family: 'Roboto Mono', 'Consolas', 'Courier New', monospace;
-    letter-spacing: 0.3px;
-    text-transform: uppercase;
-    font-weight: 500;
-    font-size: 15px;
-    padding-right: 44px;
-    width: 100%;
-  }
-  @media (min-width: 560px) {
-    .field input.iban {
-      font-size: 16px;
-      letter-spacing: 0.5px;
-    }
-  }
-  @media (max-width: 380px) {
-    .field input.iban {
-      font-size: 13.5px;
-      letter-spacing: 0;
-      padding-right: 38px;
-    }
-    .iban-status {
-      right: 8px !important;
-      width: 22px !important;
-      height: 22px !important;
-      font-size: 12px !important;
-    }
-  }
-  .field input.iban.valid {
-    border-color: var(--fw-success);
-    background: #f1f8f3;
-  }
-  .iban-status {
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 26px;
-    height: 26px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 700;
-    border-radius: 50%;
-    pointer-events: none;
-    transition: all 0.2s ease;
-    opacity: 0;
-    color: var(--fw-white);
-  }
-  .iban-status.show { opacity: 1; }
-  .iban-status.valid {
-    background: var(--fw-success);
-    animation: pop 0.25s ease;
-  }
-  .iban-status.invalid {
-    background: var(--fw-error);
-  }
-  .iban-status.partial {
-    background: var(--fw-grey-300);
-    color: var(--fw-grey-700);
-  }
-  @keyframes pop {
-    0% { transform: translateY(-50%) scale(0.3); }
-    60% { transform: translateY(-50%) scale(1.15); }
-    100% { transform: translateY(-50%) scale(1); }
-  }
-  .field .hint.success {
-    color: var(--fw-success);
-    font-weight: 600;
-  }
-  .field .hint.warning {
-    color: #b86e00;
-    font-weight: 500;
-  }
+/* Bestätigungs-Checkboxen */
+.check-group { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.check {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px;
+  border: 1.5px solid var(--linie); border-radius: 12px; cursor: pointer;
+  background: var(--weiss); transition: border-color .15s;
+}
+.check:hover { border-color: var(--blau); }
+.check input[type="checkbox"] { margin-top: 2px; accent-color: var(--blau); flex-shrink: 0; width: 18px; height: 18px; cursor: pointer; }
+.check.checked { border-color: var(--blau); background: var(--eisblau); }
+.check > span { font-size: 14px; color: var(--nachtblau); line-height: 1.5; }
 
-  /* Checkboxes */
-  .check-group {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .check {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px;
-    background: var(--fw-grey-50);
-    border: 1.5px solid var(--fw-grey-300);
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .check:hover { border-color: var(--fw-red-light); }
-  .check input { margin-top: 2px; flex-shrink: 0; transform: scale(1.2); accent-color: var(--fw-red); cursor: pointer; }
-  .check span { font-size: 14px; line-height: 1.5; color: var(--fw-grey-900); }
-  .check.checked { border-color: var(--fw-red); background: #fff8f9; }
-  .check .req { color: var(--fw-red); font-weight: 700; }
+/* Optionale E-Mail-Checkbox */
+.email-check-title { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 4px; }
+.email-check-desc { display: block; font-size: 13px; color: var(--text-grau); }
 
-  /* Legal box */
-  .legal-box {
-    background: var(--fw-grey-50);
-    border-left: 4px solid var(--fw-red);
-    padding: 16px 18px;
-    border-radius: var(--radius-sm);
-    margin: 16px 0;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--fw-grey-900);
-  }
-  .legal-box strong { color: var(--fw-black); }
-  details.legal-collapse {
-    background: var(--fw-grey-50);
-    border: 1px solid var(--fw-grey-300);
-    border-radius: var(--radius-sm);
-    margin: 16px 0;
-  }
-  details.legal-collapse > summary {
-    padding: 14px 18px;
-    cursor: pointer;
-    font-weight: 600;
-    color: var(--fw-grey-900);
-    font-size: 14px;
-    user-select: none;
-  }
-  details.legal-collapse[open] > summary {
-    border-bottom: 1px solid var(--fw-grey-300);
-  }
-  details.legal-collapse .content {
-    padding: 16px 18px;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--fw-grey-700);
-  }
-  details.legal-collapse .content h4 {
-    margin: 14px 0 6px;
-    font-size: 14px;
-    color: var(--fw-black);
-  }
-  details.legal-collapse .content ul { padding-left: 20px; margin: 8px 0; }
-  details.legal-collapse .content li { margin-bottom: 4px; }
+/* Zusammenfassung Step 5 */
+.summary-grid { display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; margin-bottom: 20px; }
+.summary-grid dt { font-weight: 600; color: var(--text-grau); font-size: 14px; padding: 6px 0; white-space: nowrap; }
+.summary-grid dd { margin: 0; color: var(--nachtblau); font-size: 14px; padding: 6px 0; border-bottom: 1px solid var(--linie); }
+.summary-grid dt:last-of-type, .summary-grid dd:last-of-type { border-bottom: none; }
 
-  /* ---------- BUTTONS ---------- */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 24px;
-    border-radius: var(--radius-sm);
-    font-size: 15px;
-    font-weight: 700;
-    font-family: inherit;
-    cursor: pointer;
-    border: none;
-    transition: all 0.15s;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-  }
-  .btn-primary {
-    background: var(--fw-red);
-    color: var(--fw-white);
-    box-shadow: var(--shadow-sm);
-  }
-  .btn-primary:hover { background: var(--fw-red-dark); box-shadow: var(--shadow-md); transform: translateY(-1px); }
-  .btn-primary:disabled { background: var(--fw-grey-300); cursor: not-allowed; transform: none; box-shadow: none; }
-  .btn-secondary {
-    background: var(--fw-white);
-    color: var(--fw-grey-900);
-    border: 1.5px solid var(--fw-grey-300);
-  }
-  .btn-secondary:hover { border-color: var(--fw-grey-700); background: var(--fw-grey-50); }
-  .btn-success {
-    background: var(--fw-success);
-    color: var(--fw-white);
-    box-shadow: var(--shadow-md);
-    font-size: 16px;
-    padding: 14px 28px;
-  }
-  .btn-success:hover { background: #1b5e20; }
+/* Hinweisbox */
+.legal-box {
+  background: var(--eisblau); border: 1px solid var(--linie);
+  border-radius: 10px; padding: 14px 16px; font-size: 14px; color: var(--text-grau);
+  margin-top: 16px;
+}
+.legal-box strong { color: var(--nachtblau); }
+#serverError { color: var(--error); background: #fff0f0; border: 1px solid var(--error); border-radius: 8px; padding: 12px; margin-top: 12px; font-size: 14px; }
 
-  /* ---------- SUMMARY ---------- */
-  .summary-grid {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 8px 16px;
-    background: var(--fw-grey-50);
-    padding: 18px 20px;
-    border-radius: var(--radius-sm);
-    margin: 16px 0;
-    border-left: 4px solid var(--fw-red);
-  }
-  .summary-grid dt {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--fw-grey-700);
-  }
-  .summary-grid dd {
-    margin: 0;
-    font-size: 14px;
-    color: var(--fw-black);
-    font-weight: 500;
-    word-break: break-word;
-  }
+/* Erfolgs-Seite */
+.success-state { text-align: center; padding: 16px 0 8px; }
+.success-icon {
+  width: 72px; height: 72px; border-radius: 50%; background: var(--gold);
+  display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;
+}
+.success-icon svg { width: 40px; height: 40px; fill: var(--nachtblau); }
+.success-state h2 { font-family: var(--schrift-titel); font-size: clamp(24px, 4vw, 32px); color: var(--nachtblau); margin: 0 0 12px; }
+.email-sent-box {
+  background: var(--eisblau); border: 1px solid var(--linie); border-radius: 12px;
+  padding: 16px 20px; margin: 16px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+}
+.email-error-box {
+  background: #fff0f0; border: 1px solid var(--error); border-radius: 10px;
+  padding: 14px 16px; margin: 16px 0; font-size: 14px; color: var(--nachtblau);
+}
+.next-steps { background: var(--eisblau); border-radius: 12px; padding: 16px 20px; margin: 20px 0; text-align: left; }
+.next-steps h3 { font-family: var(--schrift-titel); font-size: 16px; color: var(--nachtblau); margin: 0 0 10px; }
+.next-steps ol { margin: 0; padding-left: 20px; color: var(--text-grau); font-size: 14px; }
+.next-steps li { margin-bottom: 6px; }
+.next-steps strong { color: var(--nachtblau); }
+.contact-block { font-size: 14px; color: var(--text-grau); margin-top: 20px; }
+.contact-block a { color: var(--blau); }
 
-  /* ---------- SUCCESS PAGE ---------- */
-  .success-state {
-    text-align: center;
-    padding: 16px 0 24px;
-  }
-  .success-icon {
-    width: 80px; height: 80px;
-    background: var(--fw-success);
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 16px;
-    box-shadow: 0 0 0 8px rgba(46, 125, 50, 0.15);
-  }
-  .success-icon svg { width: 44px; height: 44px; fill: white; }
-  .success-state h2 {
-    margin: 0 0 8px;
-    font-family: 'Roboto Condensed', sans-serif;
-    text-transform: uppercase;
-    font-size: 26px;
-  }
-  .success-state .lead {
-    color: var(--fw-grey-700);
-    font-size: 16px;
-    max-width: 540px;
-    margin: 0 auto 20px;
-  }
-  .next-steps {
-    background: #fff8e1;
-    border-left: 4px solid var(--fw-gold);
-    padding: 18px 22px;
-    border-radius: var(--radius-sm);
-    text-align: left;
-    margin: 20px auto;
-    max-width: 600px;
-  }
-  .next-steps h3 {
-    margin: 0 0 10px;
-    font-size: 15px;
-    color: var(--fw-black);
-  }
-  .next-steps ol { margin: 8px 0 0; padding-left: 22px; font-size: 14px; color: var(--fw-grey-900); }
-  .next-steps li { margin-bottom: 6px; }
-  .contact-block {
-    background: var(--fw-grey-50);
-    padding: 18px 22px;
-    border-radius: var(--radius-sm);
-    margin: 20px auto;
-    max-width: 600px;
-    text-align: left;
-    font-size: 14px;
-  }
-  .contact-block strong { color: var(--fw-red); }
+/* E-Mail-Panel (GitHub-Modus) */
+.email-panel { background: var(--eisblau); border: 1px solid var(--linie); border-radius: 12px; padding: 16px 20px; margin-top: 16px; }
+.email-panel-header { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+.email-panel-header .icon { color: var(--blau); flex-shrink: 0; margin-top: 2px; }
+.email-panel-header h3 { font-family: var(--schrift-titel); font-size: 16px; color: var(--nachtblau); margin: 0 0 4px; }
+.email-panel-header p { margin: 0; font-size: 13px; color: var(--text-grau); }
+.email-fallback summary { cursor: pointer; font-size: 13px; color: var(--blau); padding: 10px 0; }
+.fallback-content { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.fallback-field { background: var(--weiss); border: 1px solid var(--linie); border-radius: 8px; padding: 10px 12px; }
+.fallback-field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.fallback-field .label { font-size: 12px; color: var(--text-grau); font-weight: 600; }
+.copy-btn { font-size: 12px; color: var(--blau); background: none; border: 1px solid var(--blau); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+.fallback-field code { font-size: 13px; color: var(--nachtblau); word-break: break-all; }
+.fallback-field pre { font-size: 12px; margin: 0; white-space: pre-wrap; color: var(--nachtblau); }
 
-  /* Email-Panel (Step 6 — explicit action) */
-  .email-panel {
-    background: #eef5ff;
-    border: 2px solid #1976d2;
-    border-radius: var(--radius-md);
-    padding: 22px 24px;
-    margin: 24px auto;
-    max-width: 600px;
-    text-align: left;
-    box-shadow: 0 4px 14px rgba(25, 118, 210, 0.18);
-  }
-  .email-panel-header {
-    display: flex;
-    gap: 14px;
-    align-items: flex-start;
-    margin-bottom: 16px;
-  }
-  .email-panel-header .icon {
-    color: #1976d2;
-    flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-    background: #d9ecff;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .email-panel-header h3 {
-    margin: 0 0 6px;
-    font-size: 16px;
-    color: var(--fw-black);
-    font-family: 'Roboto Condensed', sans-serif;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-  }
-  .email-panel-header p {
-    margin: 0;
-    font-size: 13.5px;
-    color: var(--fw-grey-700);
-    line-height: 1.5;
-  }
-  #openMailBtn {
-    background: #1976d2;
-    color: var(--fw-white);
-    width: 100%;
-    justify-content: center;
-    font-size: 15px;
-    padding: 14px 24px;
-    border: none;
-  }
-  #openMailBtn:hover { background: #115293; }
-  #openMailBtn.sent {
-    background: var(--fw-success);
-  }
-  .email-fallback {
-    margin-top: 14px;
-    font-size: 13px;
-  }
-  .email-fallback > summary {
-    cursor: pointer;
-    color: var(--fw-grey-700);
-    padding: 6px 0;
-    font-weight: 500;
-    list-style: none;
-    user-select: none;
-  }
-  .email-fallback > summary::before {
-    content: '▸ ';
-    transition: transform 0.15s;
-    display: inline-block;
-  }
-  .email-fallback[open] > summary::before {
-    content: '▾ ';
-  }
-  .email-fallback > summary:hover { color: var(--fw-black); }
-  .fallback-content {
-    background: var(--fw-white);
-    border: 1px solid #cce4f5;
-    border-radius: var(--radius-sm);
-    padding: 14px;
-    margin-top: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .fallback-field { display: flex; flex-direction: column; gap: 6px; }
-  .fallback-field-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-  .fallback-field-head .label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--fw-grey-700);
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-  }
-  .fallback-field code,
-  .fallback-field pre {
-    background: var(--fw-grey-50);
-    padding: 8px 10px;
-    border-radius: 3px;
-    font-size: 12.5px;
-    font-family: 'Roboto Mono', 'Consolas', monospace;
-    word-break: break-word;
-    white-space: pre-wrap;
-    margin: 0;
-    max-height: 240px;
-    overflow-y: auto;
-    color: var(--fw-grey-900);
-  }
-  .copy-btn {
-    font-size: 12px;
-    padding: 5px 12px;
-    background: var(--fw-grey-100);
-    border: 1px solid var(--fw-grey-300);
-    border-radius: 3px;
-    cursor: pointer;
-    font-weight: 600;
-    color: var(--fw-grey-900);
-    transition: all 0.15s;
-    font-family: inherit;
-  }
-  .copy-btn:hover { background: #1976d2; color: var(--fw-white); border-color: #1976d2; }
-  .copy-btn.copied { background: var(--fw-success) !important; color: var(--fw-white) !important; border-color: var(--fw-success) !important; }
-  @media (max-width: 480px) {
-    .email-panel { padding: 18px 16px; }
-    .email-panel-header { flex-direction: column; gap: 8px; }
-  }
-
-  /* Email-announcement checkbox (Step 5) */
-  .check.email-check {
-    border-left: 4px solid #1976d2;
-    margin-top: 18px;
-    background: #f5f9ff;
-  }
-  .check.email-check:hover { border-color: #1976d2; }
-  .check.email-check input { accent-color: #1976d2; }
-  .check.email-check.checked {
-    border-color: #1976d2;
-    background: #eef5ff;
-  }
-  .check.email-check .email-check-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 600;
-    color: var(--fw-black);
-    font-size: 14.5px;
-  }
-  .check.email-check .email-check-title svg {
-    color: #1976d2;
-    flex-shrink: 0;
-  }
-  .check.email-check .email-check-desc {
-    display: block;
-    font-size: 13px;
-    color: var(--fw-grey-700);
-    margin-top: 6px;
-    line-height: 1.55;
-    font-weight: 400;
-  }
-  .check.email-check .email-check-desc strong { color: var(--fw-grey-900); }
-
-  /* ---------- FOOTER ---------- */
-  footer {
-    background: var(--fw-black);
-    color: #ccc;
-    padding: 28px 24px;
-    text-align: center;
-    font-size: 13px;
-    border-top: 4px solid var(--fw-red);
-  }
-  footer a { color: var(--fw-gold); text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
-  footer .footer-inner { max-width: 1100px; margin: 0 auto; }
-  footer .footer-meta { margin-top: 8px; opacity: 0.7; font-size: 12px; }
-
-  /* ---------- RESPONSIVE ---------- */
-  @media (max-width: 720px) {
-    .header-inner { padding: 16px; gap: 14px; }
-    .logo { width: 64px; height: 64px; }
-    .logo svg { width: 38px; height: 38px; }
-    .header-title h1 { font-size: 18px; }
-    .header-title .eyebrow { font-size: 11px; letter-spacing: 1.5px; }
-    .header-title .subtitle { font-size: 13px; }
-    .card-body { padding: 20px 18px; }
-    .card-header { padding: 20px 18px 12px; }
-    .card-footer { padding: 14px 18px 18px; }
-    .field-grid { grid-template-columns: 1fr; gap: 14px; }
-    .step-label { display: none; }
-    .step-indicator:not(:last-child)::after { left: 50%; right: -50%; }
-    .progress { padding: 14px 10px; }
-    .btn { padding: 11px 18px; font-size: 14px; width: 100%; justify-content: center; }
-    .card-footer { flex-direction: column-reverse; }
-    .summary-grid { grid-template-columns: 1fr; gap: 4px 0; padding: 14px 16px; }
-    .summary-grid dt { padding-top: 8px; border-top: 1px solid var(--fw-grey-300); }
-    .summary-grid dt:first-child { border-top: none; padding-top: 0; }
-  }
-
-  /* Mandat-Infobox */
-  .mandate-box {
-    background: #f0f7ff;
-    border: 1.5px solid #1976d2;
-    border-radius: var(--radius-md);
-    padding: 16px 20px;
-    margin: 20px 0 0;
-  }
-  .mandate-box h4 {
-    margin: 0 0 10px;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #1976d2;
-    font-family: 'Roboto Condensed', sans-serif;
-  }
-  .mandate-row {
-    display: flex;
-    gap: 8px;
-    font-size: 13.5px;
-    padding: 4px 0;
-    border-bottom: 1px solid #d0e4f7;
-  }
-  .mandate-row:last-child { border-bottom: none; }
-  .mandate-label { color: var(--fw-grey-700); flex: 0 0 180px; }
-  .mandate-value { color: var(--fw-black); font-weight: 500; word-break: break-all; }
-
-  /* Bestätigungs-E-Mail-Box auf Erfolgsseite */
-  .email-sent-box {
-    background: #f0fff4;
-    border: 1.5px solid #2e7d32;
-    border-radius: var(--radius-md);
-    padding: 20px 24px;
-    margin: 20px auto;
-    max-width: 540px;
-    text-align: center;
-  }
-  .email-sent-box .sent-icon {
-    width: 48px; height: 48px;
-    background: #2e7d32;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    margin: 0 auto 12px;
-    color: #fff;
-  }
-  .email-sent-box p { margin: 4px 0; color: var(--fw-grey-700); font-size: 14px; }
-  .email-sent-box strong { color: var(--fw-black); }
-  .email-error-box {
-    background: #fff5f5;
-    border: 1.5px solid var(--fw-error);
-    border-radius: var(--radius-md);
-    padding: 16px 20px;
-    margin: 20px auto;
-    max-width: 540px;
-    font-size: 14px;
-    color: var(--fw-error);
-  }
+@media (max-width: 540px) {
+  .antrag-card-kopf, .antrag-card-inhalt, .antrag-card-fuss { padding-left: 16px; padding-right: 16px; }
+  .mandate-row { flex-direction: column; gap: 2px; }
+  .mandate-label { min-width: auto; }
+}
 </style>
 </head>
-<body>
+<body data-seite="mitglied-antrag.html">
 
-<header class="site-header">
-  <div class="header-inner">
-    <div class="logo">
-      <img src="wappen_feuerwehr_lorsbach_hd_transparent.png"
-           alt="Wappen der Freiwilligen Feuerwehr Lorsbach"
-           width="88" height="88" />
-    </div>
-    <div class="header-title">
-      <div class="eyebrow">Freiwillige Feuerwehr Lorsbach e.V.</div>
-      <h1>Antrag auf fördernde Mitgliedschaft</h1>
-      <div class="subtitle">Werden Sie Teil unseres Vereins – online und in wenigen Minuten</div>
-    </div>
-  </div>
-</header>
-
-<div class="intro-bar">
-  Ihre Unterstützung sichert <strong>Ausstattung, Jugendarbeit und Veranstaltungen</strong> – herzlichen Dank!
-</div>
+<div id="kopf" data-fest></div>
 
 <main>
-  <!-- Progress -->
-  <nav class="progress" aria-label="Antragsfortschritt">
-    <div class="step-indicator active" data-step="1"><div class="step-circle"><span class="num">1</span></div><div class="step-label">Person</div></div>
-    <div class="step-indicator" data-step="2"><div class="step-circle"><span class="num">2</span></div><div class="step-label">Beitrag</div></div>
-    <div class="step-indicator" data-step="3"><div class="step-circle"><span class="num">3</span></div><div class="step-label">Bankdaten</div></div>
-    <div class="step-indicator" data-step="4"><div class="step-circle"><span class="num">4</span></div><div class="step-label">Datenschutz</div></div>
-    <div class="step-indicator" data-step="5"><div class="step-circle"><span class="num">5</span></div><div class="step-label">Abschluss</div></div>
-  </nav>
 
-  <form id="antragForm" class="card" novalidate>
+  <!-- Seitenkopf E: ohne Bild -->
+  <section class="held held--ohne-bild">
+    <div class="innen">
+      <p class="pfad"><a href="index.html">Startseite</a>&nbsp;/&nbsp;<a href="mitglied.html">Mitglied werden</a>&nbsp;/&nbsp;Mitgliedsantrag</p>
+      <h1 class="h-seite">Mitgliedsantrag</h1>
+      <p>Fördernde Mitgliedschaft bei der Freiwilligen Feuerwehr Lorsbach e.V. – in wenigen Minuten online ausfüllen.</p>
+    </div>
+  </section>
 
-    <!-- ===================== STEP 1 ===================== -->
-    <section class="step active" data-step="1">
-      <div class="card-header">
-        <h2>1. Persönliche Daten</h2>
-        <p>Bitte tragen Sie Ihre persönlichen Daten ein. Felder mit <span class="req" style="color:var(--fw-red);font-weight:700;">*</span> sind Pflichtfelder.</p>
-      </div>
-      <div class="card-body">
-        <div class="field-grid">
-          <div class="field">
-            <label for="vorname">Vorname <span class="req">*</span></label>
-            <input type="text" id="vorname" name="vorname" autocomplete="given-name" required maxlength="60" />
-            <span class="error-msg">Bitte geben Sie Ihren Vornamen an.</span>
+  <!-- Antragsformular -->
+  <section class="bg-eis">
+    <div class="innen abschnitt">
+
+      <!-- Fortschrittsanzeige -->
+      <nav class="fortschritt" aria-label="Antragsfortschritt">
+        <div class="step-indicator active" data-step="1"><div class="step-circle"><span class="num">1</span></div><div class="step-label">Person</div></div>
+        <div class="step-indicator" data-step="2"><div class="step-circle"><span class="num">2</span></div><div class="step-label">Beitrag</div></div>
+        <div class="step-indicator" data-step="3"><div class="step-circle"><span class="num">3</span></div><div class="step-label">Bankdaten</div></div>
+        <div class="step-indicator" data-step="4"><div class="step-circle"><span class="num">4</span></div><div class="step-label">Datenschutz</div></div>
+        <div class="step-indicator" data-step="5"><div class="step-circle"><span class="num">5</span></div><div class="step-label">Abschluss</div></div>
+      </nav>
+
+      <form id="antragForm" class="formular antrag-card" novalidate>
+
+        <!-- STEP 1 -->
+        <section class="step active" data-step="1">
+          <div class="antrag-card-kopf">
+            <h2>1. Persönliche Daten</h2>
+            <p>Felder mit <span class="req">*</span> sind Pflichtfelder.</p>
           </div>
-          <div class="field">
-            <label for="nachname">Nachname <span class="req">*</span></label>
-            <input type="text" id="nachname" name="nachname" autocomplete="family-name" required maxlength="60" />
-            <span class="error-msg">Bitte geben Sie Ihren Nachnamen an.</span>
-          </div>
-          <div class="field">
-            <label for="geburtsdatum">Geburtsdatum <span class="req">*</span></label>
-            <input type="text" id="geburtsdatum" name="geburtsdatum"
-                   placeholder="tt.mm.jjjj"
-                   autocomplete="bday" required
-                   maxlength="10" inputmode="numeric"
-                   pattern="\d{2}\.\d{2}\.\d{4}" />
-            <span class="hint">Format: tt.mm.jjjj &nbsp;·&nbsp; Bei Minderjährigen unterschreibt der gesetzliche Vertreter.</span>
-            <span class="error-msg">Bitte geben Sie ein gültiges Geburtsdatum im Format tt.mm.jjjj an.</span>
-          </div>
-          <div class="field">
-            <label for="email">E-Mail-Adresse <span class="req">*</span></label>
-            <input type="email" id="email" name="email" autocomplete="email" required maxlength="100" />
-            <span class="error-msg">Bitte geben Sie eine gültige E-Mail-Adresse an.</span>
-          </div>
-          <div class="field full">
-            <label for="strasse">Straße und Hausnummer <span class="req">*</span></label>
-            <input type="text" id="strasse" name="strasse" autocomplete="street-address" required maxlength="100" />
-            <span class="error-msg">Bitte geben Sie Ihre Straße und Hausnummer an.</span>
-          </div>
-          <div class="field">
-            <label for="plz">Postleitzahl <span class="req">*</span></label>
-            <input type="text" id="plz" name="plz" autocomplete="postal-code" required maxlength="5" inputmode="numeric" pattern="[0-9]{5}" />
-            <span class="error-msg">Bitte geben Sie eine gültige fünfstellige PLZ an.</span>
-          </div>
-          <div class="field">
-            <label for="ort">Ort <span class="req">*</span></label>
-            <input type="text" id="ort" name="ort" autocomplete="address-level2" required maxlength="60" />
-            <span class="error-msg">Bitte geben Sie Ihren Wohnort an.</span>
-          </div>
-          <div class="field">
-            <label for="telefon">Telefon <span style="font-weight:normal;color:var(--fw-grey-600);font-size:.85em;">(optional)</span></label>
-            <input type="tel" id="telefon" name="telefon" autocomplete="tel" maxlength="30" placeholder="z. B. 06192 123456" />
-          </div>
-        </div>
-      </div>
-      <div class="card-footer">
-        <span></span>
-        <button type="button" class="btn btn-primary" data-action="next">Weiter →</button>
-      </div>
-    </section>
-
-    <!-- ===================== STEP 2 ===================== -->
-    <section class="step" data-step="2">
-      <div class="card-header">
-        <h2>2. Mitgliedsbeitrag festlegen</h2>
-        <p>Sie unterstützen die Feuerwehr Lorsbach mit einem jährlichen Mitgliedsbeitrag. Der Mindestbeitrag beträgt <strong>10 € pro Jahr</strong>.</p>
-      </div>
-      <div class="card-body">
-        <div class="field full">
-          <label for="beitrag">Jährlicher Mitgliedsbeitrag <span class="req">*</span></label>
-          <div class="amount-wrap">
-            <input type="number" id="beitrag" name="beitrag" required min="10" step="1" value="10" inputmode="numeric" />
-          </div>
-          <div class="amount-quick" role="group" aria-label="Beitrag schnell auswählen">
-            <button type="button" data-amount="10" class="active">10 €</button>
-            <button type="button" data-amount="20">20 €</button>
-            <button type="button" data-amount="30">30 €</button>
-            <button type="button" data-amount="50">50 €</button>
-            <button type="button" data-amount="100">100 €</button>
-            <button type="button" data-amount="200">200 €</button>
-            <button type="button" data-amount="300">300 €</button>
-            <button type="button" data-amount="500">500 €</button>
-          </div>
-          <span class="error-msg" id="beitragError">Der Mindestbeitrag beträgt 10 € pro Jahr.</span>
-        </div>
-
-        <div class="legal-box" style="margin-top: 22px;">
-          <strong>Hinweis:</strong> Der Beitrag wird einmal jährlich per SEPA-Lastschrift von Ihrem Konto eingezogen. Eine Spendenquittung über den Betrag wird Ihnen auf Wunsch ausgestellt – die Freiwillige Feuerwehr Lorsbach e.V. ist als gemeinnützig anerkannt.
-        </div>
-      </div>
-      <div class="card-footer">
-        <button type="button" class="btn btn-secondary" data-action="prev">← Zurück</button>
-        <button type="button" class="btn btn-primary" data-action="next">Weiter →</button>
-      </div>
-    </section>
-
-    <!-- ===================== STEP 3 ===================== -->
-    <section class="step" data-step="3">
-      <div class="card-header">
-        <h2>3. SEPA-Lastschriftmandat</h2>
-        <p>Bitte geben Sie Ihre Bankverbindung an, von der der Beitrag eingezogen werden soll.</p>
-      </div>
-      <div class="card-body">
-        <div class="field-grid">
-          <div class="field full">
-            <label for="kontoinhaber">Name des Kontoinhabers <span class="req">*</span></label>
-            <input type="text" id="kontoinhaber" name="kontoinhaber" autocomplete="cc-name" required maxlength="100" />
-            <span class="hint">Falls abweichend vom Antragsteller.</span>
-            <span class="error-msg">Bitte geben Sie den Namen des Kontoinhabers an.</span>
-          </div>
-          <div class="field full">
-            <label for="iban">IBAN <span class="req">*</span></label>
-            <div class="iban-wrap">
-              <input type="text" id="iban" name="iban" class="iban" required maxlength="42"
-                placeholder="DE__ ____ ____ ____ ____ __"
-                autocomplete="off" autocapitalize="characters" spellcheck="false"
-                aria-describedby="ibanHint ibanError" />
-              <span class="iban-status" id="ibanStatus" aria-hidden="true"></span>
-            </div>
-            <span class="hint" id="ibanHint">Geben Sie Ihre IBAN ein – Leerzeichen werden automatisch gesetzt.</span>
-            <span class="error-msg" id="ibanError" role="alert">Bitte geben Sie eine gültige IBAN an.</span>
-          </div>
-        </div>
-
-        <div class="mandate-box">
-          <h4>SEPA-Lastschriftmandat – Mandatsdaten</h4>
-          <div class="mandate-row">
-            <span class="mandate-label">Zahlungsempfänger</span>
-            <span class="mandate-value">Freiwillige Feuerwehr Lorsbach e.V., Im Lorsbachtal 13, 65719 Hofheim am Taunus</span>
-          </div>
-          <div class="mandate-row">
-            <span class="mandate-label">Gläubiger-ID</span>
-            <span class="mandate-value">DE35ZZZ00000281997</span>
-          </div>
-          <div class="mandate-row">
-            <span class="mandate-label">Mandatsreferenz</span>
-            <span class="mandate-value" id="mandatRefDisplay">wird generiert …</span>
-          </div>
-          <div class="mandate-row">
-            <span class="mandate-label">Zahlungsart</span>
-            <span class="mandate-value">Wiederkehrende Zahlung</span>
-          </div>
-        </div>
-      </div>
-      <div class="card-footer">
-        <button type="button" class="btn btn-secondary" data-action="prev">← Zurück</button>
-        <button type="button" class="btn btn-primary" data-action="next">Weiter →</button>
-      </div>
-    </section>
-
-    <!-- ===================== STEP 4 ===================== -->
-    <section class="step" data-step="4">
-      <div class="card-header">
-        <h2>4. Datenschutz & Einwilligungen</h2>
-        <p>Bitte bestätigen Sie die folgenden Punkte. Ohne diese Einwilligungen kann der Antrag nicht bearbeitet werden.</p>
-      </div>
-      <div class="card-body">
-
-        <details class="legal-collapse" open>
-          <summary>Datenschutzerklärung der Freiwilligen Feuerwehr Lorsbach e.V. anzeigen</summary>
-          <div class="content">
-            <p>Unter Beachtung der gesetzlichen Vorgaben und Bestimmungen der EU-Datenschutzgrundverordnung (DSGVO) und des Bundesdatenschutzgesetzes (BDSG) werden zur Erfüllung der Zwecke und Aufgaben des Vereins personenbezogene Daten über persönliche und sachliche Verhältnisse der Mitglieder des Vereins erhoben und in den vereinseigenen EDV-Systemen gespeichert, genutzt und verarbeitet.</p>
-
-            <h4>Verantwortliche Stelle</h4>
-            <p>Verantwortliche Stelle im Sinne des § 3 (7) BDSG bzw. Art. 4 lit. 7 DSGVO ist der Vorstand der Freiwilligen Feuerwehr Lorsbach e.V. im Sinne von § 26 BGB (Vorsitzender, stellvertretender Vorsitzender, Rechnungsführer, Schriftführer).</p>
-            <p>
-              Freiwillige Feuerwehr Lorsbach e.V.<br>
-              Im Lorsbachtal 13<br>
-              65719 Hofheim<br>
-              Telefon: 06192 / 9869957<br>
-              E-Mail: <a href="mailto:verein@feuerwehr-lorsbach.de">verein@feuerwehr-lorsbach.de</a>
-            </p>
-
-            <h4>Erhebung und Verwendung</h4>
-            <p>Mit dem Beitritt des Mitglieds nimmt der Verein alle für die Mitgliedschaft im Verein relevanten Daten (Name, Anschrift, Geburtsdatum, E-Mail-Adresse, Bankverbindung) auf. Weitere vom EDV-System erfasste Daten sind eine Mitgliedsnummer, Datum des Beitrittes und zugehörige Abteilung (z.B. förderndes Mitglied). Diese Daten sind im Sinne von Art. 6 Nr. 1 lit. b und c DSGVO notwendig, um die Mitgliedschaft zu verwalten (z.B. Beitragseinzug oder Ausstellung einer Spendenquittung).</p>
-            <p>Sonstige freiwillige Angaben der Mitglieder werden grundsätzlich nur verarbeitet oder genutzt, wenn sie zur Förderung des Vereinszweckes nützlich sind (z.B. Einladung zu einer Ehrung) und keine Anhaltspunkte bestehen, dass die betroffene Person ein schutzwürdiges Interesse hat, das der Verarbeitung oder Nutzung entgegensteht (Art. 6 DSGVO).</p>
-            <p>Die personenbezogenen Daten werden dabei durch geeignete technische und organisatorische Maßnahmen vor der Kenntnisnahme Dritter geschützt. Wir sichern Ihnen zu, Ihre personenbezogenen Daten vertraulich zu behandeln und nicht an Stellen außerhalb der Freiwilligen Feuerwehr Lorsbach e.V. weiterzugeben, solange dazu keine rechtliche Verpflichtung vorliegt. Eine Nutzung Ihrer personenbezogenen Daten für Werbezwecke findet nicht statt.</p>
-
-            <h4>Ihre Rechte</h4>
-            <p>Jedes Mitglied hat das Recht darauf,</p>
-            <ul>
-              <li>Auskunft über die zu seiner Person gespeicherten Daten zu erhalten,</li>
-              <li>dass die zu seiner Person gespeicherten Daten berichtigt werden, wenn sie unrichtig sind,</li>
-              <li>dass die zu seiner Person gespeicherten Daten gesperrt werden, wenn sich bei behaupteten Fehlern weder deren Richtigkeit noch deren Unrichtigkeit feststellen lässt,</li>
-              <li>dass die zu seiner Person gespeicherten Daten gelöscht werden, wenn die Speicherung unzulässig war oder die Zwecke, für die sie erhoben und gespeichert wurden, nicht mehr notwendig sind,</li>
-              <li>der Verarbeitung seiner personenbezogenen Daten zu widersprechen,</li>
-              <li>seine Daten in einem strukturierten, gängigen Format zu erhalten.</li>
-            </ul>
-
-            <h4>Pflichten und Beschwerderecht</h4>
-            <p>Jedes Mitglied hat die Pflicht, der Freiwilligen Feuerwehr Lorsbach e.V. eine Änderung der für die Mitgliedschaft relevanten Daten (Name, Anschrift, E-Mail-Adresse, Bankverbindung) unaufgefordert mitzuteilen.</p>
-            <p>Nach einer Beendigung der Mitgliedschaft werden Ihre personenbezogenen Daten gelöscht, soweit sie nicht entsprechend rechtlicher Vorgaben aufbewahrt werden müssen.</p>
-            <p>Unbeschadet eines anderweitigen verwaltungsrechtlichen oder gerichtlichen Rechtsbehelfs steht Ihnen das Recht auf Beschwerde bei einer Aufsichtsbehörde zu, wenn Sie der Ansicht sind, dass die Verarbeitung der Sie betreffenden personenbezogenen Daten gegen die DSGVO verstößt.</p>
-          </div>
-        </details>
-
-        <div class="check-group" style="margin-top: 8px;">
-          <label class="check">
-            <input type="checkbox" id="confirmDatenschutz" name="confirmDatenschutz" required />
-            <span><span class="req">*</span> Ich habe die <strong>Datenschutzerklärung</strong> gelesen und stimme der dort beschriebenen Erhebung und Verarbeitung meiner Daten zu.</span>
-          </label>
-          <label class="check">
-            <input type="checkbox" id="confirmSepa" name="confirmSepa" required />
-            <span><span class="req">*</span> Ich erteile hiermit elektronisch das <strong>SEPA-Lastschriftmandat</strong> und ermächtige die Freiwillige Feuerwehr Lorsbach e.V. (Gläubiger-ID: DE35ZZZ00000281997), den jährlichen Mitgliedsbeitrag von meinem Konto mittels Lastschrift einzuziehen. Ich weise mein Kreditinstitut an, die entsprechenden Lastschriften einzulösen. Mir ist bekannt, dass ich innerhalb von 8 Wochen ab Belastungsdatum Erstattung verlangen kann.</span>
-          </label>
-          <label class="check">
-            <input type="checkbox" id="confirmAntrag" name="confirmAntrag" required />
-            <span><span class="req">*</span> Ich beantrage hiermit die <strong>fördernde Mitgliedschaft</strong> in der Freiwilligen Feuerwehr Lorsbach e.V. und verpflichte mich zur jährlichen Zahlung des oben angegebenen Mitgliedsbeitrags. Mir ist bekannt, dass die Aufnahme erst mit Vorstandsbeschluss wirksam wird.</span>
-          </label>
-        </div>
-      </div>
-      <div class="card-footer">
-        <button type="button" class="btn btn-secondary" data-action="prev">← Zurück</button>
-        <button type="button" class="btn btn-primary" data-action="next">Weiter →</button>
-      </div>
-    </section>
-
-    <!-- ===================== STEP 5 ===================== -->
-    <section class="step" data-step="5">
-      <div class="card-header">
-        <h2 id="step5Heading">5. Zusammenfassung &amp; Antrag einreichen</h2>
-        <p id="step5Desc">Bitte überprüfen Sie Ihre Angaben vor dem Absenden.</p>
-      </div>
-      <div class="card-body">
-        <dl class="summary-grid" id="summary"></dl>
-
-        <!-- GitHub-Modus: Rechtshinweis + E-Mail-Vorab-Option -->
-        <div id="githubExtras">
-          <div class="legal-box">
-            <strong>Rechtshinweis:</strong> Für die rechtsverbindliche Mitgliedschaft und das SEPA-Lastschriftmandat ist Ihre eigenhändige Unterschrift erforderlich. Drucken Sie das PDF aus, unterschreiben Sie es und senden Sie es per Post oder eingescannt per E-Mail an den Verein zurück.
-          </div>
-
-          <label class="check email-check" for="optEmail">
-            <input type="checkbox" id="optEmail" name="optEmail" />
-            <span>
-              <span class="email-check-title">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-                Zusätzlich: Vorstand per E-Mail vorab benachrichtigen
-              </span>
-              <span class="email-check-desc">
-                Nach der PDF-Erstellung öffnet sich Ihr E-Mail-Programm mit einem vorbereiteten Text an <strong>verein@feuerwehr-lorsbach.de</strong>. So weiß der Vorstand, dass Ihr Antrag in Kürze per Post eintrifft. Ihre <strong>IBAN wird aus Sicherheitsgründen nicht</strong> in der E-Mail übertragen.
-              </span>
-            </span>
-          </label>
-        </div>
-
-        <!-- Server-Modus: Datenschutz-Hinweis -->
-        <div id="serverExtras" style="display:none">
-          <div class="legal-box">
-            <strong>Elektronische Einreichung:</strong> Ihr Antrag wird digital an den Vorstand der Freiwilligen Feuerwehr Lorsbach e.V. übermittelt. Sie erhalten eine Bestätigungs-E-Mail. Die Zustimmung zum SEPA-Lastschriftmandat erfolgt durch Ihre elektronische Unterschrift im vorherigen Schritt.
-          </div>
-          <div id="serverError" style="display:none; color:#c0392b; background:#fdecea; border:1px solid #f5c6cb; border-radius:6px; padding:12px; margin-top:12px;"></div>
-        </div>
-      </div>
-      <div class="card-footer">
-        <button type="button" class="btn btn-secondary" data-action="prev">← Zurück</button>
-        <!-- GitHub-Modus: PDF-Button -->
-        <button type="button" id="generatePdfBtn" class="btn btn-success">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-          Antrag verbindlich einreichen
-        </button>
-        <!-- Server-Modus: Einreich-Button -->
-        <button type="button" id="submitServerBtn" class="btn btn-success" style="display:none">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-          Antrag jetzt einreichen
-        </button>
-      </div>
-    </section>
-
-    <!-- ===================== SUCCESS ===================== -->
-    <section class="step" data-step="6">
-      <div class="card-body success-state">
-        <div class="success-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-        </div>
-        <h2 id="successHeading">Antrag eingereicht!</h2>
-        <p class="lead" id="successLead">Ihr Mitgliedsantrag wurde als PDF generiert und der Download wurde gestartet. Vielen Dank für Ihre Unterstützung der Freiwilligen Feuerwehr Lorsbach e.V.!</p>
-
-        <div class="email-sent-box" id="emailSentBox" style="display:none">
-          <div class="sent-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-          </div>
-          <p><strong>Bestätigungs-E-Mail gesendet an:</strong></p>
-          <p id="successEmail" style="font-weight:600; font-size:15px; color:var(--fw-black);">—</p>
-          <p style="margin-top:10px; font-size:13px;">Die E-Mail enthält alle Mandatsdaten als Nachweis Ihrer elektronischen Zustimmung. Bitte bewahren Sie sie auf.</p>
-        </div>
-
-        <div class="email-error-box" id="emailErrorBox" style="display:none">
-          <strong>Bestätigungs-E-Mail konnte nicht automatisch gesendet werden.</strong><br>
-          Ihr Antrag wurde dennoch übermittelt. Bitte wenden Sie sich bei Fragen an <a href="mailto:verein@feuerwehr-lorsbach.de">verein@feuerwehr-lorsbach.de</a>.
-        </div>
-
-        <button type="button" id="downloadAgain" class="btn btn-secondary">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 3v2H5v14h14V10h2v9q0 .825-.587 1.413T19 21H5q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h9Zm-4 12.6L8.6 14.2L17.8 5H14V3h7v7h-2V6.2L10 15.6Z"/></svg>
-          <span id="downloadAgainLabel">PDF erneut in neuem Tab öffnen</span>
-        </button>
-
-        <div class="email-panel" id="emailPanel" style="display: none;">
-          <div class="email-panel-header">
-            <div class="icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-            </div>
-            <div>
-              <h3>Vorankündigung an den Vorstand</h3>
-              <p>Sie haben gewählt, den Vorstand vorab zu informieren. Klicken Sie unten, um Ihr E-Mail-Programm mit dem vorbereiteten Text zu öffnen.</p>
-            </div>
-          </div>
-          <button type="button" id="openMailBtn" class="btn">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-            E-Mail-Programm jetzt öffnen
-          </button>
-
-          <details class="email-fallback">
-            <summary>E-Mail-Programm öffnet sich nicht? Inhalte manuell kopieren</summary>
-            <div class="fallback-content">
-              <div class="fallback-field">
-                <div class="fallback-field-head">
-                  <span class="label">Empfänger</span>
-                  <button type="button" class="copy-btn" data-copy="recipient">Kopieren</button>
-                </div>
-                <code>verein@feuerwehr-lorsbach.de</code>
+          <div class="antrag-card-inhalt">
+            <div class="field-grid">
+              <div class="field">
+                <label for="vorname">Vorname <span class="req">*</span></label>
+                <input type="text" id="vorname" name="vorname" autocomplete="given-name" required maxlength="60">
+                <span class="error-msg">Bitte gib deinen Vornamen an.</span>
               </div>
-              <div class="fallback-field">
-                <div class="fallback-field-head">
-                  <span class="label">Betreff</span>
-                  <button type="button" class="copy-btn" data-copy="subject">Kopieren</button>
-                </div>
-                <code id="emailSubjectPreview"></code>
+              <div class="field">
+                <label for="nachname">Nachname <span class="req">*</span></label>
+                <input type="text" id="nachname" name="nachname" autocomplete="family-name" required maxlength="60">
+                <span class="error-msg">Bitte gib deinen Nachnamen an.</span>
               </div>
-              <div class="fallback-field">
-                <div class="fallback-field-head">
-                  <span class="label">Nachrichtentext</span>
-                  <button type="button" class="copy-btn" data-copy="body">Text kopieren</button>
-                </div>
-                <pre id="emailBodyPreview"></pre>
+              <div class="field">
+                <label for="geburtsdatum">Geburtsdatum <span class="req">*</span></label>
+                <input type="text" id="geburtsdatum" name="geburtsdatum" placeholder="tt.mm.jjjj" autocomplete="bday" required maxlength="10" inputmode="numeric" pattern="\d{2}\.\d{2}\.\d{4}">
+                <span class="hint">Format: tt.mm.jjjj · Bei Minderjährigen unterschreibt der gesetzliche Vertreter.</span>
+                <span class="error-msg">Bitte gib ein gültiges Geburtsdatum im Format tt.mm.jjjj an.</span>
+              </div>
+              <div class="field">
+                <label for="email">E-Mail-Adresse <span class="req">*</span></label>
+                <input type="email" id="email" name="email" autocomplete="email" required maxlength="100">
+                <span class="error-msg">Bitte gib eine gültige E-Mail-Adresse an.</span>
+              </div>
+              <div class="field full">
+                <label for="strasse">Straße und Hausnummer <span class="req">*</span></label>
+                <input type="text" id="strasse" name="strasse" autocomplete="street-address" required maxlength="100">
+                <span class="error-msg">Bitte gib deine Straße und Hausnummer an.</span>
+              </div>
+              <div class="field">
+                <label for="plz">Postleitzahl <span class="req">*</span></label>
+                <input type="text" id="plz" name="plz" autocomplete="postal-code" required maxlength="5" inputmode="numeric" pattern="[0-9]{5}">
+                <span class="error-msg">Bitte gib eine gültige fünfstellige PLZ an.</span>
+              </div>
+              <div class="field">
+                <label for="ort">Ort <span class="req">*</span></label>
+                <input type="text" id="ort" name="ort" autocomplete="address-level2" required maxlength="60">
+                <span class="error-msg">Bitte gib deinen Wohnort an.</span>
+              </div>
+              <div class="field">
+                <label for="telefon">Telefon <span style="font-weight:400;color:var(--text-grau);font-size:.85em">(optional)</span></label>
+                <input type="tel" id="telefon" name="telefon" autocomplete="tel" maxlength="30" placeholder="z. B. 06192 123456">
               </div>
             </div>
-          </details>
-        </div>
+          </div>
+          <div class="antrag-card-fuss">
+            <span></span>
+            <button type="button" class="knopf knopf--gold" data-action="next">Weiter →</button>
+          </div>
+        </section>
 
-        <!-- GitHub-Modus: Nächste Schritte -->
-        <div class="next-steps" id="githubNextSteps">
-          <h3>So geht es weiter:</h3>
-          <ol>
-            <li><strong>PDF ausdrucken</strong> – das Dokument enthält bereits alle Ihre Angaben.</li>
-            <li><strong>Antrag und SEPA-Mandat unterschreiben</strong> – beide Unterschriftenfelder.</li>
-            <li><strong>Zurücksenden</strong> – per Post oder eingescannt per E-Mail an den Verein.</li>
-          </ol>
-        </div>
-        <!-- Server-Modus: Nächste Schritte -->
-        <div class="next-steps" id="serverNextSteps" style="display:none">
-          <h3>So geht es weiter:</h3>
-          <ol>
-            <li><strong>Bestätigungs-E-Mail</strong> – Sie erhalten eine Kopie an Ihre E-Mail-Adresse.</li>
-            <li><strong>Vorstand prüft Ihren Antrag</strong> – Sie werden nach der Beschlussfassung benachrichtigt.</li>
-            <li><strong>Willkommen!</strong> – Nach Aufnahme erhalten Sie Ihre Mitgliedsnummer.</li>
-          </ol>
-        </div>
+        <!-- STEP 2 -->
+        <section class="step" data-step="2">
+          <div class="antrag-card-kopf">
+            <h2>2. Mitgliedsbeitrag festlegen</h2>
+            <p>Du unterstützt die Feuerwehr Lorsbach mit einem jährlichen Beitrag. Der Mindestbeitrag beträgt <strong>10 € pro Jahr</strong>.</p>
+          </div>
+          <div class="antrag-card-inhalt">
+            <div class="field full">
+              <label for="beitrag">Jährlicher Mitgliedsbeitrag <span class="req">*</span></label>
+              <div class="amount-wrap">
+                <input type="number" id="beitrag" name="beitrag" required min="10" step="1" value="10" inputmode="numeric">
+              </div>
+              <div class="amount-quick" role="group" aria-label="Beitrag schnell auswählen">
+                <button type="button" data-amount="10" class="active">10 €</button>
+                <button type="button" data-amount="20">20 €</button>
+                <button type="button" data-amount="30">30 €</button>
+                <button type="button" data-amount="50">50 €</button>
+                <button type="button" data-amount="100">100 €</button>
+                <button type="button" data-amount="200">200 €</button>
+                <button type="button" data-amount="300">300 €</button>
+                <button type="button" data-amount="500">500 €</button>
+              </div>
+              <span class="error-msg" id="beitragError">Der Mindestbeitrag beträgt 10 € pro Jahr.</span>
+            </div>
+            <div class="legal-box" style="margin-top:22px">
+              <strong>Hinweis:</strong> Der Beitrag wird einmal jährlich per SEPA-Lastschrift eingezogen. Eine Spendenquittung stellen wir gerne auf Wunsch aus – die Freiwillige Feuerwehr Lorsbach e.V. ist als gemeinnützig anerkannt.
+            </div>
+          </div>
+          <div class="antrag-card-fuss">
+            <button type="button" class="knopf knopf--rand" data-action="prev">← Zurück</button>
+            <button type="button" class="knopf knopf--gold" data-action="next">Weiter →</button>
+          </div>
+        </section>
 
-        <div class="contact-block">
-          <strong>Freiwillige Feuerwehr Lorsbach e.V.</strong><br>
-          Im Lorsbachtal 13<br>
-          65719 Hofheim am Taunus<br>
-          E-Mail: <a href="mailto:verein@feuerwehr-lorsbach.de">verein@feuerwehr-lorsbach.de</a><br>
-          Telefon: 06192 / 9869957
-        </div>
+        <!-- STEP 3 -->
+        <section class="step" data-step="3">
+          <div class="antrag-card-kopf">
+            <h2>3. SEPA-Lastschriftmandat</h2>
+            <p>Gib deine Bankverbindung an, von der der Beitrag eingezogen werden soll.</p>
+          </div>
+          <div class="antrag-card-inhalt">
+            <div class="field-grid">
+              <div class="field full">
+                <label for="kontoinhaber">Name des Kontoinhabers <span class="req">*</span></label>
+                <input type="text" id="kontoinhaber" name="kontoinhaber" autocomplete="cc-name" required maxlength="100">
+                <span class="hint">Falls abweichend vom Antragsteller.</span>
+                <span class="error-msg">Bitte gib den Namen des Kontoinhabers an.</span>
+              </div>
+              <div class="field full">
+                <label for="iban">IBAN <span class="req">*</span></label>
+                <div class="iban-wrap">
+                  <input type="text" id="iban" name="iban" class="iban" required maxlength="42"
+                    placeholder="DE__ ____ ____ ____ ____ __"
+                    autocomplete="off" autocapitalize="characters" spellcheck="false"
+                    aria-describedby="ibanHint ibanError">
+                  <span class="iban-status" id="ibanStatus" aria-hidden="true"></span>
+                </div>
+                <span class="hint" id="ibanHint">Gib deine IBAN ein – Leerzeichen werden automatisch gesetzt.</span>
+                <span class="error-msg" id="ibanError" role="alert">Bitte gib eine gültige IBAN an.</span>
+              </div>
+            </div>
+            <div class="mandate-box">
+              <h4>SEPA-Lastschriftmandat – Mandatsdaten</h4>
+              <div class="mandate-row">
+                <span class="mandate-label">Zahlungsempfänger</span>
+                <span class="mandate-value">Freiwillige Feuerwehr Lorsbach e.V., Im Lorsbachtal 13, 65719 Hofheim am Taunus</span>
+              </div>
+              <div class="mandate-row">
+                <span class="mandate-label">Gläubiger-ID</span>
+                <span class="mandate-value">DE35ZZZ00000281997</span>
+              </div>
+              <div class="mandate-row">
+                <span class="mandate-label">Mandatsreferenz</span>
+                <span class="mandate-value" id="mandatRefDisplay">wird generiert …</span>
+              </div>
+              <div class="mandate-row">
+                <span class="mandate-label">Zahlungsart</span>
+                <span class="mandate-value">Wiederkehrende Zahlung</span>
+              </div>
+            </div>
+          </div>
+          <div class="antrag-card-fuss">
+            <button type="button" class="knopf knopf--rand" data-action="prev">← Zurück</button>
+            <button type="button" class="knopf knopf--gold" data-action="next">Weiter →</button>
+          </div>
+        </section>
 
-        <p style="margin-top: 16px; font-size: 13px; color: var(--fw-grey-500);">
-          Mandatsreferenz: <strong id="successMandatRef">—</strong>
-        </p>
-      </div>
-    </section>
+        <!-- STEP 4 -->
+        <section class="step" data-step="4">
+          <div class="antrag-card-kopf">
+            <h2>4. Datenschutz &amp; Einwilligungen</h2>
+            <p>Bitte bestätige die folgenden Punkte. Ohne diese Einwilligungen kann der Antrag nicht bearbeitet werden.</p>
+          </div>
+          <div class="antrag-card-inhalt">
+            <details class="legal-collapse" open>
+              <summary>Datenschutzerklärung der Freiwilligen Feuerwehr Lorsbach e.V. anzeigen</summary>
+              <div class="content">
+                <p>Unter Beachtung der gesetzlichen Vorgaben und Bestimmungen der EU-Datenschutzgrundverordnung (DSGVO) und des Bundesdatenschutzgesetzes (BDSG) werden zur Erfüllung der Zwecke und Aufgaben des Vereins personenbezogene Daten über persönliche und sachliche Verhältnisse der Mitglieder des Vereins erhoben und in den vereinseigenen EDV-Systemen gespeichert, genutzt und verarbeitet.</p>
+                <h4>Verantwortliche Stelle</h4>
+                <p>Verantwortliche Stelle im Sinne des § 3 (7) BDSG bzw. Art. 4 lit. 7 DSGVO ist der Vorstand der Freiwilligen Feuerwehr Lorsbach e.V. im Sinne von § 26 BGB (Vorsitzender, stellvertretender Vorsitzender, Rechnungsführer, Schriftführer).</p>
+                <p>Freiwillige Feuerwehr Lorsbach e.V.<br>Im Lorsbachtal 13<br>65719 Hofheim<br>Telefon: 06192 / 9869957<br>E-Mail: <a href="mailto:verein@feuerwehr-lorsbach.de">verein@feuerwehr-lorsbach.de</a></p>
+                <h4>Erhebung und Verwendung</h4>
+                <p>Mit dem Beitritt des Mitglieds nimmt der Verein alle für die Mitgliedschaft im Verein relevanten Daten (Name, Anschrift, Geburtsdatum, E-Mail-Adresse, Bankverbindung) auf. Weitere vom EDV-System erfasste Daten sind eine Mitgliedsnummer, Datum des Beitrittes und zugehörige Abteilung (z.B. förderndes Mitglied). Diese Daten sind im Sinne von Art. 6 Nr. 1 lit. b und c DSGVO notwendig, um die Mitgliedschaft zu verwalten (z.B. Beitragseinzug oder Ausstellung einer Spendenquittung).</p>
+                <p>Sonstige freiwillige Angaben der Mitglieder werden grundsätzlich nur verarbeitet oder genutzt, wenn sie zur Förderung des Vereinszweckes nützlich sind und keine Anhaltspunkte bestehen, dass die betroffene Person ein schutzwürdiges Interesse hat, das der Verarbeitung oder Nutzung entgegensteht (Art. 6 DSGVO).</p>
+                <p>Die personenbezogenen Daten werden dabei durch geeignete technische und organisatorische Maßnahmen vor der Kenntnisnahme Dritter geschützt. Wir sichern zu, die Daten vertraulich zu behandeln und nicht an Stellen außerhalb der Freiwilligen Feuerwehr Lorsbach e.V. weiterzugeben, solange dazu keine rechtliche Verpflichtung vorliegt.</p>
+                <h4>Ihre Rechte</h4>
+                <p>Jedes Mitglied hat das Recht darauf,</p>
+                <ul>
+                  <li>Auskunft über die zu seiner Person gespeicherten Daten zu erhalten,</li>
+                  <li>dass die zu seiner Person gespeicherten Daten berichtigt werden, wenn sie unrichtig sind,</li>
+                  <li>dass die zu seiner Person gespeicherten Daten gesperrt werden, wenn sich bei behaupteten Fehlern weder deren Richtigkeit noch deren Unrichtigkeit feststellen lässt,</li>
+                  <li>dass die zu seiner Person gespeicherten Daten gelöscht werden, wenn die Speicherung unzulässig war oder die Zwecke, für die sie erhoben und gespeichert wurden, nicht mehr notwendig sind,</li>
+                  <li>der Verarbeitung seiner personenbezogenen Daten zu widersprechen,</li>
+                  <li>seine Daten in einem strukturierten, gängigen Format zu erhalten.</li>
+                </ul>
+                <h4>Pflichten und Beschwerderecht</h4>
+                <p>Jedes Mitglied hat die Pflicht, der Freiwilligen Feuerwehr Lorsbach e.V. eine Änderung der für die Mitgliedschaft relevanten Daten unaufgefordert mitzuteilen.</p>
+                <p>Nach einer Beendigung der Mitgliedschaft werden Ihre personenbezogenen Daten gelöscht, soweit sie nicht entsprechend rechtlicher Vorgaben aufbewahrt werden müssen.</p>
+                <p>Unbeschadet eines anderweitigen verwaltungsrechtlichen oder gerichtlichen Rechtsbehelfs steht das Recht auf Beschwerde bei einer Aufsichtsbehörde zu, wenn die Verarbeitung der personenbezogenen Daten gegen die DSGVO verstößt.</p>
+              </div>
+            </details>
+            <div class="check-group">
+              <label class="check">
+                <input type="checkbox" id="confirmDatenschutz" name="confirmDatenschutz" required>
+                <span><span class="req">*</span> Ich habe die <strong>Datenschutzerklärung</strong> gelesen und stimme der dort beschriebenen Erhebung und Verarbeitung meiner Daten zu.</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" id="confirmSepa" name="confirmSepa" required>
+                <span><span class="req">*</span> Ich erteile hiermit elektronisch das <strong>SEPA-Lastschriftmandat</strong> und ermächtige die Freiwillige Feuerwehr Lorsbach e.V. (Gläubiger-ID: DE35ZZZ00000281997), den jährlichen Mitgliedsbeitrag von meinem Konto mittels Lastschrift einzuziehen. Ich weise mein Kreditinstitut an, die entsprechenden Lastschriften einzulösen. Mir ist bekannt, dass ich innerhalb von 8 Wochen ab Belastungsdatum Erstattung verlangen kann.</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" id="confirmAntrag" name="confirmAntrag" required>
+                <span><span class="req">*</span> Ich beantrage hiermit die <strong>fördernde Mitgliedschaft</strong> in der Freiwilligen Feuerwehr Lorsbach e.V. und verpflichte mich zur jährlichen Zahlung des oben angegebenen Mitgliedsbeitrags. Mir ist bekannt, dass die Aufnahme erst mit Vorstandsbeschluss wirksam wird.</span>
+              </label>
+            </div>
+          </div>
+          <div class="antrag-card-fuss">
+            <button type="button" class="knopf knopf--rand" data-action="prev">← Zurück</button>
+            <button type="button" class="knopf knopf--gold" data-action="next">Weiter →</button>
+          </div>
+        </section>
 
-  </form>
+        <!-- STEP 5 -->
+        <section class="step" data-step="5">
+          <div class="antrag-card-kopf">
+            <h2 id="step5Heading">5. Zusammenfassung &amp; Antrag einreichen</h2>
+            <p id="step5Desc">Bitte überprüfe deine Angaben vor dem Absenden.</p>
+          </div>
+          <div class="antrag-card-inhalt">
+            <dl class="summary-grid" id="summary"></dl>
+
+            <!-- GitHub-Modus -->
+            <div id="githubExtras">
+              <div class="legal-box">
+                <strong>Rechtshinweis:</strong> Für die rechtsverbindliche Mitgliedschaft und das SEPA-Lastschriftmandat ist deine eigenhändige Unterschrift erforderlich. Drucke das PDF aus, unterschreibe es und sende es per Post oder eingescannt per E-Mail an den Verein.
+              </div>
+              <label class="check email-check" for="optEmail" style="margin-top:12px">
+                <input type="checkbox" id="optEmail" name="optEmail">
+                <span>
+                  <span class="email-check-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                    Zusätzlich: Vorstand per E-Mail vorab benachrichtigen
+                  </span>
+                  <span class="email-check-desc">
+                    Nach der PDF-Erstellung öffnet sich dein E-Mail-Programm mit einem vorbereiteten Text an <strong>verein@feuerwehr-lorsbach.de</strong>. Deine <strong>IBAN wird aus Sicherheitsgründen nicht</strong> in der E-Mail übertragen.
+                  </span>
+                </span>
+              </label>
+            </div>
+
+            <!-- Server-Modus -->
+            <div id="serverExtras" style="display:none">
+              <div class="legal-box">
+                <strong>Elektronische Einreichung:</strong> Dein Antrag wird digital an den Vorstand übermittelt. Du erhältst eine Bestätigungs-E-Mail. Die Zustimmung zum SEPA-Lastschriftmandat erfolgt durch deine elektronische Einwilligung im vorherigen Schritt.
+              </div>
+              <div id="serverError" style="display:none"></div>
+            </div>
+          </div>
+          <div class="antrag-card-fuss">
+            <button type="button" class="knopf knopf--rand" data-action="prev">← Zurück</button>
+            <button type="button" id="generatePdfBtn" class="knopf knopf--gold">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              Antrag verbindlich einreichen
+            </button>
+            <button type="button" id="submitServerBtn" class="knopf knopf--gold" style="display:none">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+              Antrag jetzt einreichen
+            </button>
+          </div>
+        </section>
+
+        <!-- STEP 6: Erfolg -->
+        <section class="step" data-step="6">
+          <div class="antrag-card-inhalt success-state">
+            <div class="success-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+            <h2 id="successHeading">Antrag eingereicht!</h2>
+            <p class="lead grau" id="successLead">Dein Mitgliedsantrag wurde als PDF generiert. Vielen Dank für deine Unterstützung der Freiwilligen Feuerwehr Lorsbach e.V.!</p>
+
+            <div class="email-sent-box" id="emailSentBox" style="display:none">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+              <p><strong>Bestätigungs-E-Mail gesendet an:</strong></p>
+              <p id="successEmail" style="font-weight:700;color:var(--nachtblau)">—</p>
+              <p style="font-size:13px;color:var(--text-grau)">Bitte bewahre die E-Mail als Nachweis deiner Zustimmung auf.</p>
+            </div>
+
+            <div class="email-error-box" id="emailErrorBox" style="display:none">
+              <strong>Bestätigungs-E-Mail konnte nicht automatisch gesendet werden.</strong><br>
+              Dein Antrag wurde dennoch übermittelt. Wende dich bei Fragen an <a href="mailto:verein@feuerwehr-lorsbach.de">verein@feuerwehr-lorsbach.de</a>.
+            </div>
+
+            <button type="button" id="downloadAgain" class="knopf knopf--rand" style="margin-top:16px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 3v2H5v14h14V10h2v9q0 .825-.587 1.413T19 21H5q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h9Zm-4 12.6L8.6 14.2L17.8 5H14V3h7v7h-2V6.2L10 15.6Z"/></svg>
+              <span id="downloadAgainLabel">PDF erneut in neuem Tab öffnen</span>
+            </button>
+
+            <div class="email-panel" id="emailPanel" style="display:none">
+              <div class="email-panel-header">
+                <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></div>
+                <div>
+                  <h3>Vorankündigung an den Vorstand</h3>
+                  <p>Du hast gewählt, den Vorstand vorab zu informieren. Klicke unten, um dein E-Mail-Programm zu öffnen.</p>
+                </div>
+              </div>
+              <button type="button" id="openMailBtn" class="knopf knopf--blau">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                E-Mail-Programm jetzt öffnen
+              </button>
+              <details class="email-fallback">
+                <summary>E-Mail-Programm öffnet sich nicht? Inhalte manuell kopieren</summary>
+                <div class="fallback-content">
+                  <div class="fallback-field">
+                    <div class="fallback-field-head"><span class="label">Empfänger</span><button type="button" class="copy-btn" data-copy="recipient">Kopieren</button></div>
+                    <code>verein@feuerwehr-lorsbach.de</code>
+                  </div>
+                  <div class="fallback-field">
+                    <div class="fallback-field-head"><span class="label">Betreff</span><button type="button" class="copy-btn" data-copy="subject">Kopieren</button></div>
+                    <code id="emailSubjectPreview"></code>
+                  </div>
+                  <div class="fallback-field">
+                    <div class="fallback-field-head"><span class="label">Nachrichtentext</span><button type="button" class="copy-btn" data-copy="body">Text kopieren</button></div>
+                    <pre id="emailBodyPreview"></pre>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <div class="next-steps" id="githubNextSteps">
+              <h3>So geht es weiter:</h3>
+              <ol>
+                <li><strong>PDF ausdrucken</strong> – das Dokument enthält bereits alle deine Angaben.</li>
+                <li><strong>Antrag und SEPA-Mandat unterschreiben</strong> – beide Unterschriftenfelder.</li>
+                <li><strong>Zurücksenden</strong> – per Post oder eingescannt per E-Mail an den Verein.</li>
+              </ol>
+            </div>
+            <div class="next-steps" id="serverNextSteps" style="display:none">
+              <h3>So geht es weiter:</h3>
+              <ol>
+                <li><strong>Bestätigungs-E-Mail</strong> – du erhältst eine Kopie an deine E-Mail-Adresse.</li>
+                <li><strong>Vorstand prüft deinen Antrag</strong> – du wirst nach der Beschlussfassung benachrichtigt.</li>
+                <li><strong>Willkommen!</strong> – Nach Aufnahme erhältst du deine Mitgliedsnummer.</li>
+              </ol>
+            </div>
+
+            <div class="contact-block">
+              <strong>Freiwillige Feuerwehr Lorsbach e.V.</strong><br>
+              Im Lorsbachtal 13 · 65719 Hofheim am Taunus<br>
+              <a href="mailto:verein@feuerwehr-lorsbach.de">verein@feuerwehr-lorsbach.de</a> · Tel. 06192 / 9869957
+            </div>
+            <p style="margin-top:14px;font-size:13px;color:var(--text-grau)">Mandatsreferenz: <strong id="successMandatRef">—</strong></p>
+          </div>
+        </section>
+
+      </form>
+    </div>
+  </section>
+
 </main>
 
-<footer>
-  <div class="footer-inner">
-    <strong>Freiwillige Feuerwehr Lorsbach e.V.</strong> · Im Lorsbachtal 13 · 65719 Hofheim am Taunus<br>
-    <a href="mailto:verein@feuerwehr-lorsbach.de">verein@feuerwehr-lorsbach.de</a> · Tel. 06192 / 9869957 ·
-    <a href="https://www.feuerwehr-lorsbach.de" target="_blank" rel="noopener">www.feuerwehr-lorsbach.de</a>
-    <div class="footer-meta">Gläubiger-Identifikationsnummer: DE35ZZZ00000281997</div>
-  </div>
-</footer>
-
+<div id="fuss"></div>
+<script src="js/konfig.js"></script>
+<script src="js/geruest.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1429,7 +741,7 @@
         const label = cb.closest('.check');
         if (!cb.checked) {
           ok = false;
-          if (label) label.style.borderColor = 'var(--fw-error)';
+          if (label) label.style.borderColor = 'var(--error)';
           if (!firstInvalid) firstInvalid = cb;
         } else if (label) {
           label.style.borderColor = '';
