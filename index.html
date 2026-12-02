@@ -5,13 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mitgliedsantrag – Freiwillige Feuerwehr Lorsbach</title>
 <meta name="description" content="Fördernde Mitgliedschaft bei der Freiwilligen Feuerwehr Lorsbach e.V. – einfacher Online-Antrag.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/main.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <style>
-/* ---- Nur Wizard-Mechanik: keine eigenen Farben, nur Website-Variablen ---- */
+/* ---- Alias-Variablen: main.css → Wizard-CSS ---- */
 :root {
-  --error: var(--jugend);
+  --nachtblau:   var(--farbe-blau-dunkel);
+  --blau:        var(--farbe-blau);
+  --gold:        var(--farbe-gold);
+  --eisblau:     var(--farbe-blau-hell);
+  --jugend:      var(--farbe-orange);
+  --weiss:       var(--farbe-flaeche);
+  --linie:       var(--farbe-rand);
+  --text-grau:   var(--farbe-text-mild);
+  --schrift-titel: var(--schrift-headline);
+  --error: var(--farbe-orange);
 }
+
+/* ---- Fehlende Layout-Klassen (nicht in main.css) ---- */
+.innen {
+  max-width: var(--max-breite);
+  margin: 0 auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+.abschnitt { padding-top: 48px; padding-bottom: 56px; }
+.bg-eis { background: var(--farbe-blau-hell); }
+
+/* Seitenkopf ohne Bild */
+.held { background: var(--farbe-blau-dunkel); color: #fff; }
+.held--ohne-bild { padding: 48px 0 44px; }
+.held--ohne-bild .pfad {
+  font-size: 13px; color: rgba(255,255,255,.5); margin: 0 0 14px;
+}
+.held--ohne-bild .pfad a { color: rgba(255,255,255,.7); text-decoration: none; }
+.held--ohne-bild .pfad a:hover { color: var(--farbe-gold); }
+.h-seite {
+  font-family: var(--schrift-headline); font-weight: 700;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  margin: 0 0 14px; line-height: 1.1; color: #fff;
+  letter-spacing: -.01em;
+}
+.held--ohne-bild > .innen > p {
+  font-size: 17px; margin: 0; color: rgba(255,255,255,.8); max-width: 540px;
+}
+.lead { font-size: 17px; }
+.grau { color: var(--farbe-text-mild); }
+
+/* ---- Knopf-Klassen (nicht in main.css) ---- */
+.knopf {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 11px 24px; border-radius: var(--radius-klein);
+  font-family: var(--schrift-headline); font-weight: 600; font-size: 15px;
+  letter-spacing: .03em; cursor: pointer; border: 2px solid transparent;
+  text-decoration: none; transition: transform var(--transition), background var(--transition), border-color var(--transition);
+  white-space: nowrap;
+}
+.knopf:active { transform: scale(.97); }
+.knopf--gold { background: var(--farbe-gold); color: var(--farbe-blau-dunkel); border-color: var(--farbe-gold); }
+.knopf--gold:hover { filter: brightness(1.08); }
+.knopf--rand { background: transparent; color: var(--farbe-blau-dunkel); border-color: var(--farbe-rand); }
+.knopf--rand:hover { border-color: var(--farbe-blau); color: var(--farbe-blau); }
+.knopf--blau { background: var(--farbe-blau); color: #fff; border-color: var(--farbe-blau); }
+.knopf--blau:hover { filter: brightness(1.1); }
 
 /* Schritt-Sichtbarkeit */
 .step { display: none; }
